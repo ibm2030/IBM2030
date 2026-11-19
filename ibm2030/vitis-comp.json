@@ -3,7 +3,7 @@
   "type": "PLATFORM",
   "configuration": {
     "description": "",
-    "xsa": "/home/ljw/Documents/IBM/IBM2030/zybo2030_wrapper.xsa",
+    "xsa": "../zybo2030_wrapper.xsa",
     "xsaPathInPlatform": "ibm2030/hw/zybo2030_wrapper.xsa",
     "emulationXsa": "",
     "emulationXsaPathInPlatform": "",
