@@ -6,14 +6,14 @@
   "cpuInstance": "cortex-a9",
   "cpuType": "cortex-a9",
   "os": "linux",
-  "sysroot": "/mnt/LJW2025/Xilinx/petalinux/zynq_petalinux/images/linux/sdk/sysroots/cortexa9t2hf-neon-amd-linux-gnueabi",
+  "sysroot": "/mnt/LJW2025/Xilinx/edf/sdk/sysroots/cortexa9t2hf-neon-amd-linux-gnueabi",
   "configuration": {
     "componentType": "HOST",
     "hostToolchainConfigurations": []
   },
   "domainRealName": "linux_ps7_cortexa9",
   "useSysrootToolchain": true,
-  "sysrootToolchain": "/mnt/LJW2025/Xilinx/petalinux/zynq_petalinux/images/linux/sdk/sysroots/x86_64-petalinux-linux/usr/bin/arm-amd-linux-gnueabi",
+  "sysrootToolchain": "/mnt/LJW2025/Xilinx/edf/sdk/sysroots/x86_64-amdedfsdk-linux/usr/bin/arm-amd-linux-gnueabi",
   "applicationFlow": "EMBEDDED",
   "templateFlow": "VITIS"
 }

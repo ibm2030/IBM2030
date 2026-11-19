@@ -44,22 +44,24 @@ It uses the following I/O:
 
 If using an alternative board, it may be sufficient to modify the UCF file to reallocate inputs and outputs
 
-These files can be compiled using Xilinx Vivado v2026.1 (and presumably later versions.)
+These files can be compiled using Xilinx Vivado v2026.2 (and presumably later versions.)
 
 Building the SD card (Zybo Z7-20, Linux boot)
 ---------------------------------------------
 
-These steps take a modified VHDL design through to a bootable SD card. They were last used with Vivado/Vitis 2026.1 and PetaLinux 2025.2.
+These steps take a modified VHDL design through to a bootable SD card. They were last used with Vivado/Vitis 2026.2 and AMD EDF release `amd-edf-rel-v26.11` (Yocto Wrynose).
+EDF, the AMD Embedded Development Framework, replaced PetaLinux, which ended with release 2025.2. EDF is AMD's Yocto Project layers without the `petalinux-*` commands.
+The PetaLinux project configuration that was used before EDF is in the git history: the `petalinux/` directory up to commit `b1a03d2`.
+See the [PetaLinux to EDF Migration Guide](https://edf.docs.amd.com/en/latest/petalinux-to-edf-migration-guide.html) and [Setting Up the Yocto Environment](https://edf.docs.amd.com/en/latest/yocto/setting-up-the-yocto-environment.html).
+
 The paths below are examples; set them to suit your installation:
 
 ```bash
-REPO=~<path>/IBM2030                               # this repository
-PLNX=<path-to-petalinux>                           # PetaLinux install (contains settings.sh)
-PROJ=$PLNX/zynq_petalinux                          # PetaLinux project
-XSA=$REPO/zybo2030_wrapper.xsa                     # exported hardware
+REPO=~<path>/IBM2030                                 # this repository
+EDF=<path>/edf                                       # EDF workspace
+VITIS=<path-to-xilinx>/2026.2/Vitis                  # Vitis install (contains bin/sdtgen)
+XSA=$REPO/zybo2030_wrapper.xsa                       # exported hardware
 ```
-
-The PetaLinux project configuration is kept in `petalinux/zynq_petalinux/project-spec`. This is a copy of `$PROJ/project-spec`, so keep the two in step.
 
 ### 0. Main storage initialisation (only if it has changed)
 
@@ -93,73 +95,14 @@ write_hw_platform -fixed -include_bit -force -file $REPO/zybo2030_wrapper.xsa
 
 ### 2. Vitis: bare-metal application (optional)
 
-This step is not needed to boot Linux, because PetaLinux builds its own boot loader (FSBL).
+This step is not needed to boot Linux, because EDF builds its own boot loader (FSBL).
 
 1. Select the `ibm2030` platform component, open Settings, click Switch XSA and select the new `.xsa`.
 2. In FLOW, build `ibm2030`, then build `zybo2030`.
-3. Vitis 2026.1 only: if the BSP is regenerated, change `cmake_minimum_required(VERSION 3.3)` to `3.5` in the `xiltimer` and `xilffs` `.cmake` files under `<REPO>/ibm2030/zynq_fsbl/zynq_fsbl_bsp/libsrc/`, or set `CMAKE_POLICY_VERSION_MINIMUM=3.5`.
 
-### 3. PetaLinux: boot files
-
-```bash
-cd $PROJ
-source $PLNX/settings.sh
-
-petalinux-config --get-hw-description=$XSA --silentconfig
-grep -E 'SERIAL_PS7_UART_1|PRIMARY_SD_PS7_SD_0' project-spec/configs/config   # both should be =y
-
-petalinux-build
-petalinux-package --boot --fsbl images/linux/zynq_fsbl.elf --fpga images/linux/system.bit --u-boot --force
-```
-
-If the `grep` shows nothing, run `petalinux-config` without `--silentconfig` and, under Subsystem Hardware Settings, set Serial to `ps7_uart_1`, Primary SD to `ps7_sd_0` and Ethernet to `ps7_ethernet_0`.
-If AXI peripherals were added or renamed in the block design, check that the `axi1` and `axi2` aliases in `project-spec/meta-user/recipes-bsp/device-tree/files/system-user.dtsi` still point to the BRAM controllers.
-
-The output is in `$PROJ/images/linux`: `BOOT.BIN`, `boot.scr` and `image.ub`.
-
-### 4. SD card
-
-The SD card has a 32MB+ FAT partition labelled `PLBOOT`. Check with `lsblk` which device it is (here `/dev/sdb1`).
-
-```bash
-I=$PROJ/images/linux
-udisksctl mount -b /dev/sdb1
-cp $I/BOOT.BIN $I/boot.scr $I/image.ub /media/$USER/PLBOOT/ && sync
-
-# OPTIONAL Remount so the check reads the card rather than the page cache
-udisksctl unmount -b /dev/sdb1 && udisksctl mount -b /dev/sdb1
-for f in BOOT.BIN boot.scr image.ub; do cmp $I/$f /media/$USER/PLBOOT/$f && echo "$f OK"; done
-# End OPTIONAL
-
-udisksctl unmount -b /dev/sdb1
-```
-
-If U-Boot reports that the ramdisk image is corrupted, the copy on the card is bad. Re-run the check above, and replace the card if it fails.
-
-### 5. Boot
-
-1. Insert the card and set the Zybo boot-mode jumper to SD.
-2. Connect to the console at 115200 baud: `picocom -b 115200 /dev/ttyUSB1` (`/dev/ttyUSB0` is the JTAG port).
-3. Power on and log in.
-4. Check that `/dev/axi1` (main storage) and `/dev/axi2` (local storage) exist and that `dmesg | grep axibram` shows the driver loaded.
-
-### 6. From the Zybo command line
- 1. The device /dev/axi1 is mapped to the 64k of Main Storage for reading and writing
- 2. The device /dev/axi2 is mapped to the 2k of Local Storage for reading and writing
- 3. The utility ms\_dump will print, modify, save and load the contents of the 64k Main Storage, ms\_dump -h for help
- 4. The utility ls\_dump will print and modify the contents of the 2k Local Storage area in a readable format, ls\_dump -h for help
-
-Building with AMD EDF instead of PetaLinux (untested)
------------------------------------------------------
-
-PetaLinux ended with release 2025.2. Its replacement is the AMD Embedded Development Framework (EDF), which is AMD's Yocto Project layers without the `petalinux-*` commands.
-These steps replace step 3 above. They are based on EDF release `amd-edf-rel-v26.11` (Yocto Wrynose) and Vitis 2026.2, but have not yet been run for this project.
-EDF has no board support for the Zybo, so the machine is generated from the exported `.xsa`, as the PetaLinux project does.
-See the [PetaLinux to EDF Migration Guide](https://edf.docs.amd.com/en/latest/petalinux-to-edf-migration-guide.html) and [Setting Up the Yocto Environment](https://edf.docs.amd.com/en/latest/yocto/setting-up-the-yocto-environment.html).
+### 3. Create the EDF workspace (once)
 
 Allow 100-150GB of disk space and several hours for the first build. If the host is not a supported distribution, install Yocto's buildtools (below) or use AMD's `xilinx/edf` build container.
-
-### E1. Create the EDF workspace (once)
 
 Install the Yocto host packages first. These are the Ubuntu/Mint names:
 
@@ -170,9 +113,6 @@ sudo apt install build-essential chrpath cpio debianutils diffstat file gawk gcc
 ```
 
 ```bash
-EDF=<path>/edf                                       # EDF workspace
-VITIS=<path-to-xilinx>/2026.2/Vitis                  # Vitis install (contains bin/sdtgen)
-
 mkdir -p ~/bin && curl https://storage.googleapis.com/git-repo-downloads/repo > ~/bin/repo && chmod a+x ~/bin/repo
 mkdir -p $EDF && cd $EDF
 repo init -u https://github.com/Xilinx/yocto-manifests.git -b refs/tags/amd-edf-rel-v26.11 -m default-edf.xml
@@ -180,32 +120,29 @@ repo sync
 sources/openembedded-core/scripts/install-buildtools --with-extended-buildtools   # only if host tools are too old
 ```
 
-### E2. Add the project layer (once)
+### 4. Add the project layer (once)
 
 ```bash
 cp -r $REPO/edf/meta-user $EDF/sources/meta-user
 ```
 
-`edf/meta-user` is the EDF version of the PetaLinux layer in `petalinux/zynq_petalinux/project-spec/meta-user`. It holds:
+`edf/meta-user` holds:
 * the `axibram` driver
 * the `ls-dump` and `ms-dump` recipes
+* the U-Boot and kernel configuration fragments
 * `system-user.dtsi`
 
-The `.c` sources must be kept the same in `utils`, `edf/meta-user` and the PetaLinux layer.
+The `.c` sources must be kept the same in `utils` and `edf/meta-user`.
 
-It differs from the PetaLinux layer as follows:
-* `conf/layer.conf` is compatible with Wrynose. The `meta-xilinx-tools` lines, `petalinuxbsp.conf` and the `meta-xilinx-tools` directory are removed, because they are only used by the PetaLinux XSCT flow.
-* The recipes use `S = "${UNPACKDIR}"`, because Wrynose rejects `S = "${WORKDIR}"`.
-* U-Boot does not use `platform-top.h`. `CONFIG_SYS_CONFIG_NAME` is removed from `bsp.cfg`, so the default `zynq-common.h` is used.
-* `device-tree-sdt.inc` is removed, because it refers to `system-conf.dtsi`, which only PetaLinux generates. `device-tree.bbappend` includes `system-user.dtsi` through `EXTRA_DT_INCLUDE_FILES`.
-* `system-user.dtsi` also provides what PetaLinux or XSCT used to generate:
-  * the root `compatible` `"xlnx,zynq-7000"`. sdtgen sets only `"xlnx,zybo-z7-20"`, and the kernel oopses in `clk_register_zynq_pll` without it.
-  * the console `bootargs`
-  * the two `axi-bram-ctrl` nodes, which lopper removes from the Linux device tree.
+`system-user.dtsi` adds what sdtgen and lopper do not generate for this board:
+* the root `compatible` `"xlnx,zynq-7000"`. sdtgen sets only `"xlnx,zybo-z7-20"`, and the kernel oopses in `clk_register_zynq_pll` without it.
+* the console `bootargs`
+* the two `axi-bram-ctrl` nodes, which lopper removes from the Linux device tree, with the `axi1` and `axi2` aliases used by the `axibram` driver.
+* a `phy-handle` for the GEM0 ethernet PHY (RTL8211E at MDIO address 0). Without it the `macb` driver scans every MDIO address, which held up the boot for about 38 seconds after "CAN device driver interface".
 
-  If the BRAM controller addresses change in the Vivado address editor, update `reg` in `system-user.dtsi` to match.
+If the BRAM controller addresses change in the Vivado address editor, update `reg` in `system-user.dtsi` to match.
 
-### E3. Generate the machine from the XSA (after each hardware export)
+### 5. Generate the machine from the XSA (after each hardware export)
 
 ```bash
 cd $EDF && source edf-init-build-env                 # enters $EDF/build
@@ -217,7 +154,7 @@ bitbake-layers add-layer ../sources/meta-user        # first time only
 Run `source edf-init-build-env` in every new terminal before using `gen-machine-conf` or `bitbake`. Without it they fail with "No module named 'bb'".
 There is no `-board_dts` for the Zybo. `sdtgen` only includes board files for the ZC702, ZC706 and ZedBoard.
 
-### E4. Configure `conf/local.conf` (once)
+### 6. Configure `conf/local.conf` (once)
 
 Edit `$EDF/build/conf/local.conf` and add these lines at the end. If `gen-machine-conf` has already added the `MACHINE` line, do not add it again.
 
@@ -233,10 +170,9 @@ The last two lines make `boot.scr` match the `core-image-minimal` `.wic` layout.
 `meta-amd-edf` sets its own boot script and root partition 3, which suit AMD's three-partition disk image and expect the kernel in `/boot` on the root partition.
 Without these lines, `boot.scr` does not find the kernel and U-Boot either stops at the `Zynq>` prompt or tries a network boot, failing with "Could not start ethernet@e000b000".
 
-The console should be `ttyPS0` at 115200, from UART1 in the hardware. Check `SERIAL_CONSOLES` in the generated machine `.conf`.
-Other packages that were enabled with `petalinux-config -c rootfs` must also be added to `IMAGE_INSTALL`.
+Add any other packages the image needs to `IMAGE_INSTALL`.
 
-### E5. Build
+### 7. Build
 
 ```bash
 bitbake xilinx-bootbin                               # BOOT.BIN (FSBL + bitstream + U-Boot)
@@ -246,9 +182,9 @@ bitbake core-image-minimal -c populate_sdk           # cross-compiler and sysroo
 
 The output is in `$EDF/build/tmp/deploy/images/zybo2030/`.
 
-### E6. SD card
+### 8. SD card
 
-EDF's `.wic` image has a FAT boot partition and an ext4 root filesystem. This differs from the PetaLinux layout, where the root filesystem is a ramdisk inside `image.ub`. The whole card is written at once, which erases it:
+The `.wic` image is the whole card: a FAT boot partition and an ext4 root filesystem. Writing it erases the card:
 
 ```bash
 sudo dd if=$EDF/build/tmp/deploy/images/zybo2030/core-image-minimal-zybo2030.rootfs.wic of=/dev/sdX bs=4M conv=fsync
@@ -256,7 +192,6 @@ sudo dd if=$EDF/build/tmp/deploy/images/zybo2030/core-image-minimal-zybo2030.roo
 
 Check the device with `lsblk` first. The boot partition contains `BOOT.bin`, `boot.scr` and `uImage`.
 After a rebuild that changes only the boot files, you can copy `boot.bin` and `boot.scr` from the deploy directory to the `boot` partition instead of rewriting the whole card.
-To keep a ramdisk instead, use `IMAGE_FSTYPES:append = " cpio.gz.u-boot"` and copy the boot files to `PLBOOT` as in step 4. Check that `boot.scr` loads the file names that EDF produces.
 
 You can resize the root partition from the host system using:
 
@@ -266,31 +201,47 @@ sudo e2fsck -f /dev/sdX2
 sudo resize2fs /dev/sdX2
 ```
 
-#### E7. Login
+If the card or USB card reader gives I/O or "medium" errors, try a different reader before replacing the card.
 
-The Linux console is accessible through the the USB port using a command like:
+### 9. Boot and login
 
-```
-putty /dev/ttyUSB1 -serial -sercfg 115200,8,n,1,N
-```
+1. Insert the card and set the Zybo boot-mode jumper to SD.
+2. Connect to the console at 115200 baud, for example `putty /dev/ttyUSB1 -serial -sercfg 115200,8,n,1,N`. `/dev/ttyUSB0` is the JTAG interface.
+3. Power on and log in as `amd-edf` with an empty password. The password has expired, so you must set a new one at the first login. `root` is locked.
+4. Check that `/dev/axi1` (main storage) and `/dev/axi2` (local storage) exist and that `dmesg | grep axibram` shows the driver loaded.
 
-Note that /dev/ttyUSB0 is the JTAG interface.
-
-The EDF image has no PetaLinux `petalinux` user. Log in on the console as `amd-edf` with an empty password.
-The password has expired, so you must set a new one at the first login. `root` is locked.
 `amd-edf` can use `sudo` with its new password. `/dev/axi1` and `/dev/axi2` are normally root-only, so run the tools as `sudo ms_dump ...` and `sudo ls_dump ...`.
 
-For passwordless root login on the console, as with PetaLinux debug builds, add the following to `local.conf` and rebuild. Only do this on a trusted network:
+For passwordless root login on the console, add the following to `local.conf` and rebuild. Only do this on a trusted network:
 
 ```
 EXTRA_IMAGE_FEATURES += "allow-empty-password empty-root-password allow-root-login"
 ```
 
-### E8 Linux applications
+### 10. Vitis Linux applications
 
-Point the Vitis component's Sysroot at the new SDK's target sysroot.
-Point its Sysroot Toolchain at the directory that contains `arm-*-gcc`, for example `<sdk>/sysroots/x86_64-*-linux/usr/bin/arm-*-linux-gnueabi`.
-If the compiler defaults to soft-float, add `-mthumb -mfpu=neon -mfloat-abi=hard -mcpu=cortex-a9` to the compiler and linker flags, as in `zybo2030/UserConfig.cmake`. Without them the build fails with `gnu/stubs-soft.h: No such file or directory`.
+Build the SDK with `bitbake core-image-minimal -c populate_sdk` (step 7), then install it:
+
+```bash
+$EDF/build/tmp/deploy/sdk/amd-edf-glibc-x86_64-core-image-minimal-cortexa9t2hf-neon-zybo2030-toolchain-*.sh -y -d $EDF/sdk
+```
+
+The `zybo2030` Vitis component (`zybo2030/vitis-comp.json`) uses this SDK:
+* Sysroot: `$EDF/sdk/sysroots/cortexa9t2hf-neon-amd-linux-gnueabi`
+* Use Sysroot Toolchain: enabled
+* Sysroot Toolchain: `$EDF/sdk/sysroots/x86_64-amdedfsdk-linux/usr/bin/arm-amd-linux-gnueabi`. This is the directory that contains `arm-amd-linux-gnueabi-gcc`.
+
+When Vitis runs the compiler directly, it does not use the SDK's `environment-setup` script, so the compiler defaults to soft-float.
+`zybo2030/UserConfig.cmake` therefore adds `-mthumb -mfpu=neon -mfloat-abi=hard -mcpu=cortex-a9` to the compiler and linker flags. Without them the build fails with `gnu/stubs-soft.h: No such file or directory`.
+After changing the SDK, delete `zybo2030/build` so that CMake picks up the new compiler.
+
+The same SDK can build `utils` by hand: `. $EDF/sdk/environment-setup-cortexa9t2hf-neon-amd-linux-gnueabi; $CC -o ls_dump utils/ls_dump.c`.
+
+### 11. From the Zybo command line
+ 1. The device /dev/axi1 is mapped to the 64k of Main Storage for reading and writing
+ 2. The device /dev/axi2 is mapped to the 2k of Local Storage for reading and writing
+ 3. The utility ms\_dump will print, modify, save and load the contents of the 64k Main Storage, ms\_dump -h for help
+ 4. The utility ls\_dump will print and modify the contents of the 2k Local Storage area in a readable format, ls\_dump -h for help
 
 Apologies for the varied quality of the VHDL.  This project has taken over 10 years and I have not necessarily re-visited code that was written early on.  So there is a variety of styles and conventions.  In my defence, it works (or seems to).
 
