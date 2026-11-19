@@ -4,7 +4,7 @@
     "xci_name": "zybo2030_v_tc_0_0",
     "cell_name": "v_tc_0",
     "component_reference": "xilinx.com:ip:v_tc:6.2",
-    "ip_revision": "12",
+    "ip_revision": "13",
     "gen_directory": "../../../../../../IBM2030.gen/sources_1/bd/zybo2030/ip/zybo2030_v_tc_0_0",
     "parameters": {
       "component_parameters": {
@@ -14,7 +14,7 @@
         "HAS_INTC_IF": [ { "value": "false", "value_src": "user", "resolve_type": "user", "format": "bool", "usage": "all" } ],
         "INTERLACE_EN": [ { "value": "false", "value_src": "user", "resolve_type": "user", "format": "bool", "usage": "all" } ],
         "ARBITRARY_RES_EN": [ { "value": "false", "resolve_type": "user", "format": "bool", "usage": "all" } ],
-        "VID_PPC": [ { "value": "4", "resolve_type": "user", "enabled": false, "usage": "all" } ],
+        "VID_PPC": [ { "value": "4", "resolve_type": "user", "format": "long", "enabled": false, "usage": "all" } ],
         "SYNC_EN": [ { "value": "false", "value_src": "user", "resolve_type": "user", "format": "bool", "usage": "all" } ],
         "max_clocks_per_line": [ { "value": "4096", "resolve_type": "user", "format": "long", "usage": "all" } ],
         "max_lines_per_frame": [ { "value": "4096", "resolve_type": "user", "format": "long", "usage": "all" } ],
@@ -78,7 +78,7 @@
         "GEN_VBLANK_POLARITY": [ { "value": "High", "resolve_type": "user", "usage": "all" } ],
         "GEN_FIELDID_POLARITY": [ { "value": "High", "resolve_type": "user", "enabled": false, "usage": "all" } ],
         "GEN_INTERLACED": [ { "value": "false", "resolve_type": "user", "format": "bool", "enabled": false, "usage": "all" } ],
-        "GEN_CPARITY": [ { "value": "0", "resolve_type": "user", "usage": "all" } ],
+        "GEN_CPARITY": [ { "value": "0", "resolve_type": "user", "format": "long", "usage": "all" } ],
         "GEN_VIDEO_FORMAT": [ { "value": "RGB", "resolve_type": "user", "usage": "all" } ],
         "horizontal_sync_generation": [ { "value": "true", "value_src": "user", "resolve_type": "user", "format": "bool", "usage": "all" } ],
         "enable_detection": [ { "value": "false", "value_src": "user", "resolve_type": "user", "format": "bool", "usage": "all" } ],
@@ -190,7 +190,7 @@
       },
       "project_parameters": {
         "ARCHITECTURE": [ { "value": "zynq", "resolve_type": "generated", "usage": "all" } ],
-        "BASE_BOARD_PART": [ { "value": "", "resolve_type": "generated", "usage": "all" } ],
+        "BASE_BOARD_PART": [ { "value": "digilentinc.com:zybo-z7-20:part0:1.0", "resolve_type": "generated", "usage": "all" } ],
         "BOARD_CONNECTIONS": [ { "value": "", "resolve_type": "generated", "usage": "all" } ],
         "DEVICE": [ { "value": "xc7z020", "resolve_type": "generated", "usage": "all" } ],
         "PACKAGE": [ { "value": "clg400", "resolve_type": "generated", "usage": "all" } ],
@@ -203,12 +203,13 @@
       },
       "runtime_parameters": {
         "IPCONTEXT": [ { "value": "IP_Integrator" } ],
-        "IPREVISION": [ { "value": "12" } ],
+        "IPREVISION": [ { "value": "13" } ],
         "MANAGED": [ { "value": "TRUE" } ],
         "OUTPUTDIR": [ { "value": "../../../../../../IBM2030.gen/sources_1/bd/zybo2030/ip/zybo2030_v_tc_0_0" } ],
         "SELECTEDSIMMODEL": [ { "value": "" } ],
         "SHAREDDIR": [ { "value": "../../ipshared" } ],
-        "SWVERSION": [ { "value": "2026.1" } ],
+        "SWPRODUCT": [ { "value": "Vivado" } ],
+        "SWVERSION": [ { "value": "2026.2" } ],
         "SYNTHESISFLOW": [ { "value": "GLOBAL" } ]
       }
     },
@@ -417,5 +418,5 @@
       }
     }
   },
-  "checksum": "5755a994"
+  "checksum": "f270240c"
 }

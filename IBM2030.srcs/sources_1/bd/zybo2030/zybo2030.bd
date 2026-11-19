@@ -7,7 +7,7 @@
       "name": "zybo2030",
       "rev_ctrl_bd_flag": "RevCtrlBdOff",
       "synth_flow_mode": "None",
-      "tool_version": "2026.1",
+      "tool_version": "2026.2",
       "validated": "true"
     },
     "design_tree": {
@@ -16,14 +16,14 @@
       "processing_system7_0": "",
       "clk_wiz_0": "",
       "rst_ps7_0_50M": "",
-      "smartconnect_0": "",
       "ilslice_0": "",
       "axi_bram_ctrl_0": "",
       "rgb2dvi_0": "",
       "v_axi4s_vid_out_0": "",
       "v_tc_0": "",
       "v_tpg_0": "",
-      "axis_subset_converter_0": ""
+      "axis_subset_converter_0": "",
+      "smartconnect_0": ""
     },
     "interface_ports": {
       "DDR": {
@@ -729,7 +729,7 @@
       },
       "processing_system7_0": {
         "vlnv": "xilinx.com:ip:processing_system7:5.5",
-        "ip_revision": "9",
+        "ip_revision": "10",
         "xci_name": "zybo2030_processing_system7_0_0",
         "xci_path": "ip/zybo2030_processing_system7_0_0/zybo2030_processing_system7_0_0.xci",
         "inst_hier_path": "processing_system7_0",
@@ -761,6 +761,9 @@
           },
           "PCW_ACT_FPGA3_PERIPHERAL_FREQMHZ": {
             "value": "10.000000"
+          },
+          "PCW_ACT_I2C_PERIPHERAL_FREQMHZ": {
+            "value": "50"
           },
           "PCW_ACT_PCAP_PERIPHERAL_FREQMHZ": {
             "value": "200.000000"
@@ -1506,6 +1509,9 @@
           "PCW_TPIU_PERIPHERAL_CLKSRC": {
             "value": "External"
           },
+          "PCW_TRACE_INTERNAL_WIDTH": {
+            "value": "2"
+          },
           "PCW_UART1_BAUD_RATE": {
             "value": "115200"
           },
@@ -1765,7 +1771,7 @@
                   "segment1": {
                     "name": "segment1",
                     "display_name": "segment1",
-                    "base_address": "0x00000000",
+                    "base_address": "0",
                     "range": "256K",
                     "width": "18",
                     "usage": "register"
@@ -1874,7 +1880,7 @@
       },
       "clk_wiz_0": {
         "vlnv": "xilinx.com:ip:clk_wiz:6.0",
-        "ip_revision": "19",
+        "ip_revision": "20",
         "xci_name": "zybo2030_clk_wiz_0_0",
         "xci_path": "ip/zybo2030_clk_wiz_0_0/zybo2030_clk_wiz_0_0.xci",
         "inst_hier_path": "clk_wiz_0",
@@ -2010,7 +2016,7 @@
       },
       "rst_ps7_0_50M": {
         "vlnv": "xilinx.com:ip:proc_sys_reset:5.0",
-        "ip_revision": "17",
+        "ip_revision": "18",
         "xci_name": "zybo2030_rst_ps7_0_50M_0",
         "xci_path": "ip/zybo2030_rst_ps7_0_50M_0/zybo2030_rst_ps7_0_50M_0.xci",
         "inst_hier_path": "rst_ps7_0_50M",
@@ -2024,9 +2030,250 @@
           }
         }
       },
+      "ilslice_0": {
+        "vlnv": "xilinx.com:inline_hdl:ilslice:1.0",
+        "parameters": {
+          "DIN_FROM": {
+            "value": "3"
+          },
+          "DIN_TO": {
+            "value": "0"
+          },
+          "DIN_WIDTH": {
+            "value": "5"
+          }
+        }
+      },
+      "axi_bram_ctrl_0": {
+        "vlnv": "xilinx.com:ip:axi_bram_ctrl:4.1",
+        "ip_revision": "14",
+        "xci_name": "zybo2030_axi_bram_ctrl_2_0",
+        "xci_path": "ip/zybo2030_axi_bram_ctrl_2_0/zybo2030_axi_bram_ctrl_2_0.xci",
+        "inst_hier_path": "axi_bram_ctrl_0",
+        "has_run_ip_tcl": "true",
+        "parameters": {
+          "PROTOCOL": {
+            "value": "AXI4LITE"
+          },
+          "SINGLE_PORT_BRAM": {
+            "value": "1"
+          }
+        },
+        "interface_ports": {
+          "S_AXI": {
+            "bd_attributes": {
+              "FUNCTION": {
+                "value": "BRAM_CTRL",
+                "value_src": "default"
+              }
+            }
+          }
+        }
+      },
+      "rgb2dvi_0": {
+        "vlnv": "digilentinc.com:ip:rgb2dvi:1.4",
+        "ip_revision": "7",
+        "xci_name": "zybo2030_rgb2dvi_0_0",
+        "xci_path": "ip/zybo2030_rgb2dvi_0_0/zybo2030_rgb2dvi_0_0.xci",
+        "inst_hier_path": "rgb2dvi_0",
+        "has_run_ip_tcl": "true"
+      },
+      "v_axi4s_vid_out_0": {
+        "vlnv": "xilinx.com:ip:v_axi4s_vid_out:4.0",
+        "ip_revision": "22",
+        "xci_name": "zybo2030_v_axi4s_vid_out_0_1",
+        "xci_path": "ip/zybo2030_v_axi4s_vid_out_0_1/zybo2030_v_axi4s_vid_out_0_1.xci",
+        "inst_hier_path": "v_axi4s_vid_out_0",
+        "has_run_ip_tcl": "true",
+        "parameters": {
+          "C_HAS_ASYNC_CLK": {
+            "value": "1"
+          }
+        }
+      },
+      "v_tc_0": {
+        "vlnv": "xilinx.com:ip:v_tc:6.2",
+        "ip_revision": "13",
+        "xci_name": "zybo2030_v_tc_0_0",
+        "xci_path": "ip/zybo2030_v_tc_0_0/zybo2030_v_tc_0_0.xci",
+        "inst_hier_path": "v_tc_0",
+        "has_run_ip_tcl": "true",
+        "parameters": {
+          "HAS_INTC_IF": {
+            "value": "false"
+          },
+          "INTERLACE_EN": {
+            "value": "false"
+          },
+          "SYNC_EN": {
+            "value": "false"
+          },
+          "active_video_generation": {
+            "value": "true"
+          },
+          "enable_detection": {
+            "value": "false"
+          },
+          "enable_generation": {
+            "value": "true"
+          },
+          "frame_syncs": {
+            "value": "1"
+          },
+          "horizontal_blank_generation": {
+            "value": "true"
+          },
+          "horizontal_sync_generation": {
+            "value": "true"
+          },
+          "vertical_blank_generation": {
+            "value": "true"
+          },
+          "vertical_sync_generation": {
+            "value": "true"
+          }
+        }
+      },
+      "v_tpg_0": {
+        "vlnv": "xilinx.com:ip:v_tpg:8.2",
+        "ip_revision": "11",
+        "xci_name": "zybo2030_v_tpg_0_0",
+        "xci_path": "ip/zybo2030_v_tpg_0_0/zybo2030_v_tpg_0_0.xci",
+        "inst_hier_path": "v_tpg_0",
+        "has_run_ip_tcl": "true",
+        "interface_ports": {
+          "s_axi_CTRL": {
+            "vlnv": "xilinx.com:interface:aximm_rtl:1.0",
+            "mode": "Slave",
+            "memory_map_ref": "s_axi_CTRL"
+          }
+        },
+        "addressing": {
+          "memory_maps": {
+            "s_axi_CTRL": {
+              "address_blocks": {
+                "Reg": {
+                  "base_address": "0",
+                  "range": "64K",
+                  "width": "16",
+                  "usage": "register",
+                  "offset_base_param": "C_S_AXI_CTRL_BASEADDR",
+                  "offset_high_param": "C_S_AXI_CTRL_HIGHADDR"
+                }
+              }
+            }
+          }
+        }
+      },
+      "axis_subset_converter_0": {
+        "vlnv": "xilinx.com:ip:axis_subset_converter:1.1",
+        "ip_revision": "38",
+        "xci_name": "zybo2030_axis_subset_converter_0_0",
+        "xci_path": "ip/zybo2030_axis_subset_converter_0_0/zybo2030_axis_subset_converter_0_0.xci",
+        "inst_hier_path": "axis_subset_converter_0",
+        "has_run_ip_tcl": "true",
+        "parameters": {
+          "M_HAS_TKEEP": {
+            "value": "1"
+          },
+          "M_HAS_TLAST": {
+            "value": "1"
+          },
+          "M_HAS_TREADY": {
+            "value": "1"
+          },
+          "M_HAS_TSTRB": {
+            "value": "1"
+          },
+          "M_TDATA_NUM_BYTES": {
+            "value": "3"
+          },
+          "M_TDEST_WIDTH": {
+            "value": "1"
+          },
+          "M_TID_WIDTH": {
+            "value": "1"
+          },
+          "M_TUSER_WIDTH": {
+            "value": "1"
+          },
+          "S_HAS_TKEEP": {
+            "value": "1"
+          },
+          "S_HAS_TLAST": {
+            "value": "1"
+          },
+          "S_HAS_TREADY": {
+            "value": "1"
+          },
+          "S_HAS_TSTRB": {
+            "value": "1"
+          },
+          "S_TDATA_NUM_BYTES": {
+            "value": "3"
+          },
+          "S_TDEST_WIDTH": {
+            "value": "1"
+          },
+          "S_TID_WIDTH": {
+            "value": "1"
+          },
+          "S_TUSER_WIDTH": {
+            "value": "1"
+          },
+          "TDATA_REMAP": {
+            "value": "tdata[23:0]"
+          },
+          "TDEST_REMAP": {
+            "value": "tdest[0:0]"
+          },
+          "TID_REMAP": {
+            "value": "tid[0:0]"
+          },
+          "TKEEP_REMAP": {
+            "value": "tkeep[2:0]"
+          },
+          "TLAST_REMAP": {
+            "value": "tlast[0]"
+          },
+          "TSTRB_REMAP": {
+            "value": "tstrb[2:0]"
+          },
+          "TUSER_REMAP": {
+            "value": "tuser[0:0]"
+          }
+        },
+        "interface_ports": {
+          "S_AXIS": {
+            "bd_attributes": {
+              "BRIDGES": {
+                "value": "M_AXIS",
+                "value_src": "auto"
+              },
+              "TYPE": {
+                "value": "interior",
+                "value_src": "default"
+              }
+            },
+            "vlnv": "xilinx.com:interface:axis_rtl:1.0",
+            "mode": "Slave",
+            "bridges": [
+              "M_AXIS"
+            ]
+          },
+          "M_AXIS": {
+            "bd_attributes": {
+              "TYPE": {
+                "value": "interior",
+                "value_src": "default"
+              }
+            }
+          }
+        }
+      },
       "smartconnect_0": {
         "vlnv": "xilinx.com:ip:smartconnect:1.0",
-        "ip_revision": "29",
+        "ip_revision": "30",
         "xci_name": "zybo2030_smartconnect_0_0",
         "xci_path": "ip/zybo2030_smartconnect_0_0/zybo2030_smartconnect_0_0.xci",
         "inst_hier_path": "smartconnect_0",
@@ -2189,247 +2436,6 @@
                 "value": "0"
               }
             },
-            "bd_attributes": {
-              "TYPE": {
-                "value": "interior",
-                "value_src": "default"
-              }
-            }
-          }
-        }
-      },
-      "ilslice_0": {
-        "vlnv": "xilinx.com:inline_hdl:ilslice:1.0",
-        "parameters": {
-          "DIN_FROM": {
-            "value": "3"
-          },
-          "DIN_TO": {
-            "value": "0"
-          },
-          "DIN_WIDTH": {
-            "value": "5"
-          }
-        }
-      },
-      "axi_bram_ctrl_0": {
-        "vlnv": "xilinx.com:ip:axi_bram_ctrl:4.1",
-        "ip_revision": "14",
-        "xci_name": "zybo2030_axi_bram_ctrl_2_0",
-        "xci_path": "ip/zybo2030_axi_bram_ctrl_2_0/zybo2030_axi_bram_ctrl_2_0.xci",
-        "inst_hier_path": "axi_bram_ctrl_0",
-        "has_run_ip_tcl": "true",
-        "parameters": {
-          "PROTOCOL": {
-            "value": "AXI4LITE"
-          },
-          "SINGLE_PORT_BRAM": {
-            "value": "1"
-          }
-        },
-        "interface_ports": {
-          "S_AXI": {
-            "bd_attributes": {
-              "FUNCTION": {
-                "value": "BRAM_CTRL",
-                "value_src": "default"
-              }
-            }
-          }
-        }
-      },
-      "rgb2dvi_0": {
-        "vlnv": "digilentinc.com:ip:rgb2dvi:1.4",
-        "ip_revision": "7",
-        "xci_name": "zybo2030_rgb2dvi_0_0",
-        "xci_path": "ip/zybo2030_rgb2dvi_0_0/zybo2030_rgb2dvi_0_0.xci",
-        "inst_hier_path": "rgb2dvi_0",
-        "has_run_ip_tcl": "true"
-      },
-      "v_axi4s_vid_out_0": {
-        "vlnv": "xilinx.com:ip:v_axi4s_vid_out:4.0",
-        "ip_revision": "21",
-        "xci_name": "zybo2030_v_axi4s_vid_out_0_1",
-        "xci_path": "ip/zybo2030_v_axi4s_vid_out_0_1/zybo2030_v_axi4s_vid_out_0_1.xci",
-        "inst_hier_path": "v_axi4s_vid_out_0",
-        "has_run_ip_tcl": "true",
-        "parameters": {
-          "C_HAS_ASYNC_CLK": {
-            "value": "1"
-          }
-        }
-      },
-      "v_tc_0": {
-        "vlnv": "xilinx.com:ip:v_tc:6.2",
-        "ip_revision": "12",
-        "xci_name": "zybo2030_v_tc_0_0",
-        "xci_path": "ip/zybo2030_v_tc_0_0/zybo2030_v_tc_0_0.xci",
-        "inst_hier_path": "v_tc_0",
-        "has_run_ip_tcl": "true",
-        "parameters": {
-          "HAS_INTC_IF": {
-            "value": "false"
-          },
-          "INTERLACE_EN": {
-            "value": "false"
-          },
-          "SYNC_EN": {
-            "value": "false"
-          },
-          "active_video_generation": {
-            "value": "true"
-          },
-          "enable_detection": {
-            "value": "false"
-          },
-          "enable_generation": {
-            "value": "true"
-          },
-          "frame_syncs": {
-            "value": "1"
-          },
-          "horizontal_blank_generation": {
-            "value": "true"
-          },
-          "horizontal_sync_generation": {
-            "value": "true"
-          },
-          "vertical_blank_generation": {
-            "value": "true"
-          },
-          "vertical_sync_generation": {
-            "value": "true"
-          }
-        }
-      },
-      "v_tpg_0": {
-        "vlnv": "xilinx.com:ip:v_tpg:8.2",
-        "ip_revision": "9",
-        "xci_name": "zybo2030_v_tpg_0_0",
-        "xci_path": "ip/zybo2030_v_tpg_0_0/zybo2030_v_tpg_0_0.xci",
-        "inst_hier_path": "v_tpg_0",
-        "has_run_ip_tcl": "true",
-        "interface_ports": {
-          "s_axi_CTRL": {
-            "vlnv": "xilinx.com:interface:aximm_rtl:1.0",
-            "mode": "Slave",
-            "memory_map_ref": "s_axi_CTRL"
-          }
-        },
-        "addressing": {
-          "memory_maps": {
-            "s_axi_CTRL": {
-              "address_blocks": {
-                "Reg": {
-                  "base_address": "0",
-                  "range": "64K",
-                  "width": "16",
-                  "usage": "register",
-                  "offset_base_param": "C_S_AXI_CTRL_BASEADDR",
-                  "offset_high_param": "C_S_AXI_CTRL_HIGHADDR"
-                }
-              }
-            }
-          }
-        }
-      },
-      "axis_subset_converter_0": {
-        "vlnv": "xilinx.com:ip:axis_subset_converter:1.1",
-        "ip_revision": "37",
-        "xci_name": "zybo2030_axis_subset_converter_0_0",
-        "xci_path": "ip/zybo2030_axis_subset_converter_0_0/zybo2030_axis_subset_converter_0_0.xci",
-        "inst_hier_path": "axis_subset_converter_0",
-        "has_run_ip_tcl": "true",
-        "parameters": {
-          "M_HAS_TKEEP": {
-            "value": "1"
-          },
-          "M_HAS_TLAST": {
-            "value": "1"
-          },
-          "M_HAS_TREADY": {
-            "value": "1"
-          },
-          "M_HAS_TSTRB": {
-            "value": "1"
-          },
-          "M_TDATA_NUM_BYTES": {
-            "value": "3"
-          },
-          "M_TDEST_WIDTH": {
-            "value": "1"
-          },
-          "M_TID_WIDTH": {
-            "value": "1"
-          },
-          "M_TUSER_WIDTH": {
-            "value": "1"
-          },
-          "S_HAS_TKEEP": {
-            "value": "1"
-          },
-          "S_HAS_TLAST": {
-            "value": "1"
-          },
-          "S_HAS_TREADY": {
-            "value": "1"
-          },
-          "S_HAS_TSTRB": {
-            "value": "1"
-          },
-          "S_TDATA_NUM_BYTES": {
-            "value": "3"
-          },
-          "S_TDEST_WIDTH": {
-            "value": "1"
-          },
-          "S_TID_WIDTH": {
-            "value": "1"
-          },
-          "S_TUSER_WIDTH": {
-            "value": "1"
-          },
-          "TDATA_REMAP": {
-            "value": "tdata[23:0]"
-          },
-          "TDEST_REMAP": {
-            "value": "tdest[0:0]"
-          },
-          "TID_REMAP": {
-            "value": "tid[0:0]"
-          },
-          "TKEEP_REMAP": {
-            "value": "tkeep[2:0]"
-          },
-          "TLAST_REMAP": {
-            "value": "tlast[0]"
-          },
-          "TSTRB_REMAP": {
-            "value": "tstrb[2:0]"
-          },
-          "TUSER_REMAP": {
-            "value": "tuser[0:0]"
-          }
-        },
-        "interface_ports": {
-          "S_AXIS": {
-            "bd_attributes": {
-              "BRIDGES": {
-                "value": "M_AXIS",
-                "value_src": "auto"
-              },
-              "TYPE": {
-                "value": "interior",
-                "value_src": "default"
-              }
-            },
-            "vlnv": "xilinx.com:interface:axis_rtl:1.0",
-            "mode": "Slave",
-            "bridges": [
-              "M_AXIS"
-            ]
-          },
-          "M_AXIS": {
             "bd_attributes": {
               "TYPE": {
                 "value": "interior",
@@ -2682,12 +2688,12 @@
           "axi_bram_ctrl_1/s_axi_aclk",
           "axi_bram_ctrl_0/s_axi_aclk",
           "axis_subset_converter_0/aclk",
+          "processing_system7_0/M_AXI_GP0_ACLK",
+          "rst_ps7_0_50M/slowest_sync_clk",
           "smartconnect_0/aclk",
           "v_axi4s_vid_out_0/aclk",
           "v_tc_0/s_axi_aclk",
-          "v_tpg_0/ap_clk",
-          "processing_system7_0/M_AXI_GP0_ACLK",
-          "rst_ps7_0_50M/slowest_sync_clk"
+          "v_tpg_0/ap_clk"
         ]
       },
       "processing_system7_0_FCLK_RESET0_N": {
@@ -2707,8 +2713,8 @@
       "rst_ps7_0_50M_mb_reset": {
         "ports": [
           "rst_ps7_0_50M/mb_reset",
-          "clk_wiz_0/reset",
-          "rgb2dvi_0/aRst"
+          "rgb2dvi_0/aRst",
+          "clk_wiz_0/reset"
         ]
       },
       "serialRx_1": {
@@ -2726,8 +2732,8 @@
       "sysclk_1": {
         "ports": [
           "sysclk",
-          "clk_wiz_0/clk_in1",
-          "ibm2030_0/sysclk"
+          "ibm2030_0/sysclk",
+          "clk_wiz_0/clk_in1"
         ]
       },
       "v_axi4s_vid_out_0_vtg_ce": {

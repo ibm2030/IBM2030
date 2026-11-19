@@ -4,7 +4,7 @@
     "xci_name": "zybo2030_rst_ps7_0_50M_0",
     "cell_name": "rst_ps7_0_50M",
     "component_reference": "xilinx.com:ip:proc_sys_reset:5.0",
-    "ip_revision": "17",
+    "ip_revision": "18",
     "gen_directory": "../../../../../../IBM2030.gen/sources_1/bd/zybo2030/ip/zybo2030_rst_ps7_0_50M_0",
     "parameters": {
       "component_parameters": {
@@ -46,12 +46,13 @@
       },
       "runtime_parameters": {
         "IPCONTEXT": [ { "value": "IP_Integrator" } ],
-        "IPREVISION": [ { "value": "17" } ],
+        "IPREVISION": [ { "value": "18" } ],
         "MANAGED": [ { "value": "TRUE" } ],
         "OUTPUTDIR": [ { "value": "../../../../../../IBM2030.gen/sources_1/bd/zybo2030/ip/zybo2030_rst_ps7_0_50M_0" } ],
         "SELECTEDSIMMODEL": [ { "value": "" } ],
         "SHAREDDIR": [ { "value": "../../ipshared" } ],
-        "SWVERSION": [ { "value": "2026.1" } ],
+        "SWPRODUCT": [ { "value": "Vivado" } ],
+        "SWVERSION": [ { "value": "2026.2" } ],
         "SYNTHESISFLOW": [ { "value": "GLOBAL" } ]
       }
     },
@@ -192,5 +193,5 @@
       }
     }
   },
-  "checksum": "d5630425"
+  "checksum": "62272ed1"
 }
