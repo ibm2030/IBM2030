@@ -3,6 +3,19 @@
  * them as memory), so add them back here for the axibram driver.
  * Addresses and sizes must match the Vivado address editor.
  */
+/*
+ * Zybo Z7 Realtek RTL8211E PHY on GEM0 (as in the kernel's zynq-zybo-z7.dts).
+ * Without a phy-handle macb scans all 32 MDIO addresses, which delayed boot
+ * by about 38 s.
+ */
+&gem0 {
+	phy-handle = <&ethernet_phy>;
+
+	ethernet_phy: ethernet-phy@0 {
+		reg = <0>;
+	};
+};
+
 &amba_pl {
 	axi_bram_ctrl_0: axi-bram-ctrl-0@40000000 {
 		compatible = "xlnx,axi-bram-ctrl-4.1", "xlnx,axi-bram-ctrl";
