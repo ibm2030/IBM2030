@@ -23,7 +23,9 @@
       "v_tc_0": "",
       "v_tpg_0": "",
       "axis_subset_converter_0": "",
-      "smartconnect_0": ""
+      "smartconnect_0": "",
+      "clk_wiz_1": "",
+      "proc_sys_reset_0": ""
     },
     "interface_ports": {
       "DDR": {
@@ -1896,13 +1898,13 @@
             "value": "BUFGCE"
           },
           "CLKOUT1_JITTER": {
-            "value": "119.348"
+            "value": "291.314"
           },
           "CLKOUT1_PHASE_ERROR": {
-            "value": "96.948"
+            "value": "335.459"
           },
           "CLKOUT1_REQUESTED_OUT_FREQ": {
-            "value": "125"
+            "value": "150"
           },
           "CLKOUT1_USED": {
             "value": "true"
@@ -1911,10 +1913,10 @@
             "value": "BUFGCE"
           },
           "CLKOUT2_JITTER": {
-            "value": "143.688"
+            "value": "360.992"
           },
           "CLKOUT2_PHASE_ERROR": {
-            "value": "96.948"
+            "value": "335.459"
           },
           "CLKOUT2_REQUESTED_OUT_FREQ": {
             "value": "50"
@@ -1926,10 +1928,10 @@
             "value": "BUFGCE"
           },
           "CLKOUT3_JITTER": {
-            "value": "150.675"
+            "value": "376.602"
           },
           "CLKOUT3_PHASE_ERROR": {
-            "value": "96.948"
+            "value": "335.459"
           },
           "CLKOUT3_REQUESTED_OUT_FREQ": {
             "value": "40"
@@ -1959,25 +1961,28 @@
             "value": "OPTIMIZED"
           },
           "MMCM_CLKFBOUT_MULT_F": {
-            "value": "8.000"
+            "value": "24.000"
           },
           "MMCM_CLKIN1_PERIOD": {
-            "value": "8.000"
+            "value": "8.0"
           },
           "MMCM_CLKIN2_PERIOD": {
-            "value": "10.000"
+            "value": "10.0"
           },
           "MMCM_CLKOUT0_DIVIDE_F": {
-            "value": "8.000"
+            "value": "4.000"
           },
           "MMCM_CLKOUT1_DIVIDE": {
-            "value": "20"
+            "value": "12"
           },
           "MMCM_CLKOUT2_DIVIDE": {
-            "value": "25"
+            "value": "15"
           },
           "MMCM_COMPENSATION": {
             "value": "ZHOLD"
+          },
+          "MMCM_DIVCLK_DIVIDE": {
+            "value": "5"
           },
           "NUM_OUT_CLKS": {
             "value": "3"
@@ -2099,6 +2104,45 @@
         "inst_hier_path": "v_tc_0",
         "has_run_ip_tcl": "true",
         "parameters": {
+          "GEN_F0_VBLANK_HEND": {
+            "value": "1920"
+          },
+          "GEN_F0_VBLANK_HSTART": {
+            "value": "1920"
+          },
+          "GEN_F0_VFRAME_SIZE": {
+            "value": "1125"
+          },
+          "GEN_F0_VSYNC_HEND": {
+            "value": "2008"
+          },
+          "GEN_F0_VSYNC_HSTART": {
+            "value": "2008"
+          },
+          "GEN_F0_VSYNC_VEND": {
+            "value": "1089"
+          },
+          "GEN_F0_VSYNC_VSTART": {
+            "value": "1084"
+          },
+          "GEN_HACTIVE_SIZE": {
+            "value": "1920"
+          },
+          "GEN_HFRAME_SIZE": {
+            "value": "2200"
+          },
+          "GEN_HSYNC_END": {
+            "value": "2052"
+          },
+          "GEN_HSYNC_START": {
+            "value": "2008"
+          },
+          "GEN_VACTIVE_SIZE": {
+            "value": "1080"
+          },
+          "HAS_AXI4_LITE": {
+            "value": "false"
+          },
           "HAS_INTC_IF": {
             "value": "false"
           },
@@ -2107,6 +2151,9 @@
           },
           "SYNC_EN": {
             "value": "false"
+          },
+          "VIDEO_MODE": {
+            "value": "Custom"
           },
           "active_video_generation": {
             "value": "true"
@@ -2125,6 +2172,12 @@
           },
           "horizontal_sync_generation": {
             "value": "true"
+          },
+          "max_clocks_per_line": {
+            "value": "4096"
+          },
+          "max_lines_per_frame": {
+            "value": "2048"
           },
           "vertical_blank_generation": {
             "value": "true"
@@ -2282,6 +2335,9 @@
           "ADVANCED_PROPERTIES": {
             "value": "__experimental_features__ {legacy_low_area_mode 1}"
           },
+          "NUM_CLKS": {
+            "value": "2"
+          },
           "NUM_MI": {
             "value": "4"
           },
@@ -2385,26 +2441,6 @@
             "mode": "Master",
             "vlnv_bus_definition": "xilinx.com:interface:aximm:1.0",
             "vlnv": "xilinx.com:interface:aximm_rtl:1.0",
-            "parameters": {
-              "NUM_READ_OUTSTANDING": {
-                "value": "8"
-              },
-              "NUM_READ_THREADS": {
-                "value": "1"
-              },
-              "NUM_WRITE_OUTSTANDING": {
-                "value": "8"
-              },
-              "NUM_WRITE_THREADS": {
-                "value": "1"
-              },
-              "RUSER_BITS_PER_BYTE": {
-                "value": "0"
-              },
-              "WUSER_BITS_PER_BYTE": {
-                "value": "0"
-              }
-            },
             "bd_attributes": {
               "TYPE": {
                 "value": "interior",
@@ -2444,6 +2480,153 @@
             }
           }
         }
+      },
+      "clk_wiz_1": {
+        "vlnv": "xilinx.com:ip:clk_wiz:6.0",
+        "ip_revision": "20",
+        "xci_name": "zybo2030_clk_wiz_0_1",
+        "xci_path": "ip/zybo2030_clk_wiz_0_1/zybo2030_clk_wiz_0_1.xci",
+        "inst_hier_path": "clk_wiz_1",
+        "has_run_ip_tcl": "true",
+        "parameters": {
+          "AXI_DRP": {
+            "value": "false"
+          },
+          "CLKIN1_JITTER_PS": {
+            "value": "80.0"
+          },
+          "CLKOUT1_DRIVES": {
+            "value": "BUFGCE"
+          },
+          "CLKOUT1_JITTER": {
+            "value": "216.859"
+          },
+          "CLKOUT1_PHASE_ERROR": {
+            "value": "245.344"
+          },
+          "CLKOUT1_REQUESTED_OUT_FREQ": {
+            "value": "148.5"
+          },
+          "CLKOUT1_USED": {
+            "value": "true"
+          },
+          "CLKOUT2_DRIVES": {
+            "value": "BUFGCE"
+          },
+          "CLKOUT2_JITTER": {
+            "value": "143.688"
+          },
+          "CLKOUT2_PHASE_ERROR": {
+            "value": "96.948"
+          },
+          "CLKOUT2_REQUESTED_OUT_FREQ": {
+            "value": "50"
+          },
+          "CLKOUT2_USED": {
+            "value": "false"
+          },
+          "CLKOUT3_DRIVES": {
+            "value": "BUFGCE"
+          },
+          "CLKOUT3_JITTER": {
+            "value": "150.675"
+          },
+          "CLKOUT3_PHASE_ERROR": {
+            "value": "96.948"
+          },
+          "CLKOUT3_REQUESTED_OUT_FREQ": {
+            "value": "40"
+          },
+          "CLKOUT3_USED": {
+            "value": "false"
+          },
+          "CLKOUT4_DRIVES": {
+            "value": "BUFGCE"
+          },
+          "CLKOUT5_DRIVES": {
+            "value": "BUFGCE"
+          },
+          "CLKOUT6_DRIVES": {
+            "value": "BUFGCE"
+          },
+          "CLKOUT7_DRIVES": {
+            "value": "BUFGCE"
+          },
+          "ENABLE_CLOCK_MONITOR": {
+            "value": "false"
+          },
+          "FEEDBACK_SOURCE": {
+            "value": "FDBK_AUTO"
+          },
+          "MMCM_BANDWIDTH": {
+            "value": "OPTIMIZED"
+          },
+          "MMCM_CLKFBOUT_MULT_F": {
+            "value": "37.125"
+          },
+          "MMCM_CLKIN1_PERIOD": {
+            "value": "8.000"
+          },
+          "MMCM_CLKIN2_PERIOD": {
+            "value": "10.000"
+          },
+          "MMCM_CLKOUT0_DIVIDE_F": {
+            "value": "6.250"
+          },
+          "MMCM_CLKOUT1_DIVIDE": {
+            "value": "1"
+          },
+          "MMCM_CLKOUT2_DIVIDE": {
+            "value": "1"
+          },
+          "MMCM_COMPENSATION": {
+            "value": "ZHOLD"
+          },
+          "MMCM_DIVCLK_DIVIDE": {
+            "value": "5"
+          },
+          "NUM_OUT_CLKS": {
+            "value": "1"
+          },
+          "OVERRIDE_MMCM": {
+            "value": "false"
+          },
+          "PHASE_DUTY_CONFIG": {
+            "value": "false"
+          },
+          "PRIMITIVE": {
+            "value": "MMCM"
+          },
+          "PRIM_SOURCE": {
+            "value": "No_buffer"
+          },
+          "SECONDARY_SOURCE": {
+            "value": "Single_ended_clock_capable_pin"
+          },
+          "USE_DYN_PHASE_SHIFT": {
+            "value": "false"
+          },
+          "USE_DYN_RECONFIG": {
+            "value": "false"
+          },
+          "USE_LOCKED": {
+            "value": "true"
+          },
+          "USE_PHASE_ALIGNMENT": {
+            "value": "false"
+          },
+          "USE_SAFE_CLOCK_STARTUP": {
+            "value": "true"
+          }
+        }
+      },
+      "proc_sys_reset_0": {
+        "vlnv": "xilinx.com:ip:proc_sys_reset:5.0",
+        "ip_revision": "18",
+        "xci_name": "zybo2030_proc_sys_reset_0_0",
+        "xci_path": "ip/zybo2030_proc_sys_reset_0_0/zybo2030_proc_sys_reset_0_0.xci",
+        "inst_hier_path": "proc_sys_reset_0",
+        "has_run_ip_tcl": "true"
       }
     },
     "interface_nets": {
@@ -2501,12 +2684,6 @@
           "axi_bram_ctrl_1/S_AXI"
         ]
       },
-      "smartconnect_0_M02_AXI": {
-        "interface_ports": [
-          "smartconnect_0/M02_AXI",
-          "v_tc_0/ctrl"
-        ]
-      },
       "smartconnect_0_M03_AXI": {
         "interface_ports": [
           "smartconnect_0/M03_AXI",
@@ -2539,21 +2716,17 @@
           "ibm2030_0/MAX7318_SDA"
         ]
       },
-      "Net1": {
-        "ports": [
-          "rst_ps7_0_50M/peripheral_aresetn",
-          "axis_subset_converter_0/aresetn",
-          "v_axi4s_vid_out_0/aresetn",
-          "v_tc_0/s_axi_aresetn",
-          "v_tpg_0/ap_rst_n"
-        ]
-      },
       "clk_wiz_0_clk_out1": {
         "ports": [
-          "clk_wiz_0/clk_out1",
+          "clk_wiz_1/clk_out1",
           "rgb2dvi_0/PixelClk",
           "v_axi4s_vid_out_0/vid_io_out_clk",
-          "v_tc_0/clk"
+          "v_tc_0/clk",
+          "v_tpg_0/ap_clk",
+          "axis_subset_converter_0/aclk",
+          "v_axi4s_vid_out_0/aclk",
+          "smartconnect_0/aclk1",
+          "proc_sys_reset_0/slowest_sync_clk"
         ]
       },
       "clk_wiz_0_clk_out2": {
@@ -2566,6 +2739,12 @@
         "ports": [
           "clk_wiz_0/clk_out3",
           "ibm2030_0/clk40M"
+        ]
+      },
+      "clk_wiz_1_locked": {
+        "ports": [
+          "clk_wiz_1/locked",
+          "proc_sys_reset_0/dcm_locked"
         ]
       },
       "ibm2030_0_MAX6951_CLK": {
@@ -2682,24 +2861,29 @@
           "ibm2030_0/pb"
         ]
       },
+      "proc_sys_reset_0_peripheral_aresetn": {
+        "ports": [
+          "proc_sys_reset_0/peripheral_aresetn",
+          "v_tpg_0/ap_rst_n",
+          "axis_subset_converter_0/aresetn",
+          "v_axi4s_vid_out_0/aresetn"
+        ]
+      },
       "processing_system7_0_FCLK_CLK0": {
         "ports": [
           "processing_system7_0/FCLK_CLK0",
           "axi_bram_ctrl_1/s_axi_aclk",
           "axi_bram_ctrl_0/s_axi_aclk",
-          "axis_subset_converter_0/aclk",
           "processing_system7_0/M_AXI_GP0_ACLK",
           "rst_ps7_0_50M/slowest_sync_clk",
-          "smartconnect_0/aclk",
-          "v_axi4s_vid_out_0/aclk",
-          "v_tc_0/s_axi_aclk",
-          "v_tpg_0/ap_clk"
+          "smartconnect_0/aclk"
         ]
       },
       "processing_system7_0_FCLK_RESET0_N": {
         "ports": [
           "processing_system7_0/FCLK_RESET0_N",
-          "rst_ps7_0_50M/ext_reset_in"
+          "rst_ps7_0_50M/ext_reset_in",
+          "proc_sys_reset_0/ext_reset_in"
         ]
       },
       "rst_ps7_0_50M_interconnect_aresetn": {
@@ -2714,7 +2898,8 @@
         "ports": [
           "rst_ps7_0_50M/mb_reset",
           "rgb2dvi_0/aRst",
-          "clk_wiz_0/reset"
+          "clk_wiz_0/reset",
+          "clk_wiz_1/reset"
         ]
       },
       "serialRx_1": {
@@ -2733,7 +2918,8 @@
         "ports": [
           "sysclk",
           "ibm2030_0/sysclk",
-          "clk_wiz_0/clk_in1"
+          "clk_wiz_0/clk_in1",
+          "clk_wiz_1/clk_in1"
         ]
       },
       "v_axi4s_vid_out_0_vtg_ce": {
@@ -2768,11 +2954,6 @@
               "SEG_axi_bram_ctrl_2_Mem0": {
                 "address_block": "/axi_bram_ctrl_0/S_AXI/Mem0",
                 "offset": "0x40000000",
-                "range": "64K"
-              },
-              "SEG_v_tc_0_Reg": {
-                "address_block": "/v_tc_0/ctrl/Reg",
-                "offset": "0x43C00000",
                 "range": "64K"
               },
               "SEG_v_tpg_0_Reg": {

@@ -128,7 +128,7 @@ cp -r $REPO/edf/meta-user $EDF/sources/meta-user
 
 `edf/meta-user` holds:
 * the `axibram` driver
-* the `ls-dump` and `ms-dump` recipes
+* the `ls-dump`, `ms-dump` and `hdmi-tpg` recipes
 * the U-Boot and kernel configuration fragments
 * `system-user.dtsi`
 
@@ -160,7 +160,7 @@ Edit `$EDF/build/conf/local.conf` and add these lines at the end. If `gen-machin
 
 ```
 MACHINE = "zybo2030"
-IMAGE_INSTALL:append = " axibram ls-dump ms-dump"
+IMAGE_INSTALL:append = " axibram ls-dump ms-dump hdmi-tpg"
 IMAGE_FSTYPES:append = " wic"
 ROOT_PARTNUM:pn-u-boot-xlnx-scr = "2"
 DEFAULT_UBOOT_XLNX_BOOT_SCR:pn-u-boot-xlnx-scr = "xilinx-default-sd.cmd"
@@ -211,6 +211,24 @@ If the card or USB card reader gives I/O or "medium" errors, try a different rea
 4. Check that `/dev/axi1` (main storage) and `/dev/axi2` (local storage) exist and that `dmesg | grep axibram` shows the driver loaded.
 
 `amd-edf` can use `sudo` with its new password. `/dev/axi1` and `/dev/axi2` are normally root-only, so run the tools as `sudo ms_dump ...` and `sudo ls_dump ...`.
+
+#### HDMI test pattern
+
+The HDMI TX port carries 1920x1080p60 from the Video Test Pattern Generator:
+`v_tpg_0` → `axis_subset_converter_0` → `v_axi4s_vid_out_0` → `rgb2dvi_0`. The timing comes from `v_tc_0`, which is fixed at 1080p60 with AXI-Lite turned off.
+The whole path runs on the 148.5 MHz pixel clock from `clk_wiz_1`, with its own reset (`proc_sys_reset_0`).
+
+The timing starts at power-on, so the monitor locks to 1080p60 but shows black until the pattern generator is started. Start it with:
+
+```
+sudo hdmi_tpg               # colour bars
+sudo hdmi_tpg -l            # list the patterns
+sudo hdmi_tpg zone_plate -m 4   # a pattern by name, moving
+sudo hdmi_tpg -q            # show the registers
+sudo hdmi_tpg -s            # stop
+```
+
+`hdmi_tpg` writes the generator's registers at `0x43C10000` through `/dev/mem`.
 
 For passwordless root login on the console, add the following to `local.conf` and rebuild. Only do this on a trusted network:
 
