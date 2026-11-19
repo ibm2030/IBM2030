@@ -183,69 +183,27 @@ sources/openembedded-core/scripts/install-buildtools --with-extended-buildtools 
 ### E2. Add the project layer (once)
 
 ```bash
-cp -r $REPO/petalinux/zynq_petalinux/project-spec/meta-user $EDF/sources/meta-user
-cd $EDF/sources/meta-user
-rm -rf meta-xilinx-tools conf/petalinuxbsp.conf      # PetaLinux XSCT flow only
-sed -i 's/LAYERSERIES_COMPAT_meta-user = "scarthgap"/LAYERSERIES_COMPAT_meta-user = "wrynose"/' conf/layer.conf
-sed -i 's/^S = "${WORKDIR}"/S = "${UNPACKDIR}"/' recipes-apps/*/*.bb recipes-modules/axibram/axibram.bb   # Wrynose rejects S = ${WORKDIR}
-sed -i '/CONFIG_SYS_CONFIG_NAME="platform-top"/d' recipes-bsp/u-boot/files/bsp.cfg   # zynq-common.h is the default
-rm recipes-bsp/device-tree/device-tree-sdt.inc       # refers to system-conf.dtsi, which only PetaLinux generates
-cat > recipes-bsp/device-tree/files/system-user.dtsi <<'EOF'
-/*
- * EDF/lopper removes axi-bram-ctrl nodes from the Linux device tree (it treats
- * them as memory), so add them back here for the axibram driver.
- * Addresses and sizes must match the Vivado address editor.
- */
-/ {
-	/*
-	 * sdtgen sets only "xlnx,zybo-z7-20" (from the XSA board part). Linux's
-	 * Zynq machine code (SLCR mapping, clocks) only runs for "xlnx,zynq-7000",
-	 * and without it the kernel oopses in clk_register_zynq_pll.
-	 */
-	compatible = "digilent,zynq-zybo-z7", "xlnx,zynq-7000";
-
-	chosen {
-		/* boot.scr appends root=PARTUUID=... ro rootwait */
-		bootargs = "console=ttyPS0,115200 earlycon";
-		stdout-path = "serial0:115200n8";
-	};
-};
-
-&amba_pl {
-	axi_bram_ctrl_0: axi-bram-ctrl-0@40000000 {
-		compatible = "xlnx,axi-bram-ctrl-4.1", "xlnx,axi-bram-ctrl";
-		reg = <0x40000000 0x10000>;	/* main storage, 64K */
-		clocks = <&clkc 15>;
-	};
-	axi_bram_ctrl_1: axi-bram-ctrl-1@40020000 {
-		compatible = "xlnx,axi-bram-ctrl-4.1", "xlnx,axi-bram-ctrl";
-		reg = <0x40020000 0x800>;	/* local storage, 2K */
-		clocks = <&clkc 15>;
-	};
-};
-
-/ {
-	aliases {
-		/* /dev/axi1 and /dev/axi2 via the axibram kernel module */
-		axi1 = &axi_bram_ctrl_0;
-		axi2 = &axi_bram_ctrl_1;
-	};
-};
-EOF
-cat > recipes-bsp/device-tree/device-tree.bbappend <<'EOF'
-FILESEXTRAPATHS:prepend := "${THISDIR}/files:"
-
-# Include system-user.dtsi (axi1/axi2 aliases) in the generated device tree.
-# EXTRA_DT_INCLUDE_FILES also adds the file to SRC_URI.
-EXTRA_DT_INCLUDE_FILES:append = " system-user.dtsi"
-EOF
+cp -r $REPO/edf/meta-user $EDF/sources/meta-user
 ```
 
-Then make these edits by hand:
-* In `conf/layer.conf`, remove the `BBFILES_DYNAMIC` lines that refer to `meta-xilinx-tools`.
-* In `recipes-bsp/u-boot/u-boot-xlnx_%.bbappend`, drop `platform-top.h`, leaving `SRC_URI:append = " file://bsp.cfg"`. AMD's guide says the build fails otherwise.
+`edf/meta-user` is the EDF version of the PetaLinux layer in `petalinux/zynq_petalinux/project-spec/meta-user`. It holds:
+* the `axibram` driver
+* the `ls-dump` and `ms-dump` recipes
+* `system-user.dtsi`
 
-The layer holds the `axibram` driver, the `ls-dump` and `ms-dump` recipes, and `system-user.dtsi` with the `axi1` and `axi2` aliases.
+The `.c` sources must be kept the same in `utils`, `edf/meta-user` and the PetaLinux layer.
+
+It differs from the PetaLinux layer as follows:
+* `conf/layer.conf` is compatible with Wrynose. The `meta-xilinx-tools` lines, `petalinuxbsp.conf` and the `meta-xilinx-tools` directory are removed, because they are only used by the PetaLinux XSCT flow.
+* The recipes use `S = "${UNPACKDIR}"`, because Wrynose rejects `S = "${WORKDIR}"`.
+* U-Boot does not use `platform-top.h`. `CONFIG_SYS_CONFIG_NAME` is removed from `bsp.cfg`, so the default `zynq-common.h` is used.
+* `device-tree-sdt.inc` is removed, because it refers to `system-conf.dtsi`, which only PetaLinux generates. `device-tree.bbappend` includes `system-user.dtsi` through `EXTRA_DT_INCLUDE_FILES`.
+* `system-user.dtsi` also provides what PetaLinux or XSCT used to generate:
+  * the root `compatible` `"xlnx,zynq-7000"`. sdtgen sets only `"xlnx,zybo-z7-20"`, and the kernel oopses in `clk_register_zynq_pll` without it.
+  * the console `bootargs`
+  * the two `axi-bram-ctrl` nodes, which lopper removes from the Linux device tree.
+
+  If the BRAM controller addresses change in the Vivado address editor, update `reg` in `system-user.dtsi` to match.
 
 ### E3. Generate the machine from the XSA (after each hardware export)
 

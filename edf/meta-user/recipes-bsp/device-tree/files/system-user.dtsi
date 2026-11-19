@@ -1,0 +1,38 @@
+/*
+ * EDF/lopper removes axi-bram-ctrl nodes from the Linux device tree (it treats
+ * them as memory), so add them back here for the axibram driver.
+ * Addresses and sizes must match the Vivado address editor.
+ */
+&amba_pl {
+	axi_bram_ctrl_0: axi-bram-ctrl-0@40000000 {
+		compatible = "xlnx,axi-bram-ctrl-4.1", "xlnx,axi-bram-ctrl";
+		reg = <0x40000000 0x10000>;	/* main storage, 64K */
+		clocks = <&clkc 15>;
+	};
+	axi_bram_ctrl_1: axi-bram-ctrl-1@40020000 {
+		compatible = "xlnx,axi-bram-ctrl-4.1", "xlnx,axi-bram-ctrl";
+		reg = <0x40020000 0x800>;	/* local storage, 2K */
+		clocks = <&clkc 15>;
+	};
+};
+
+/ {
+	/*
+	 * sdtgen sets only "xlnx,zybo-z7-20" (from the XSA board part). Linux's
+	 * Zynq machine code (SLCR mapping, clocks) only runs for "xlnx,zynq-7000",
+	 * and without it the kernel oopses in clk_register_zynq_pll.
+	 */
+	compatible = "digilent,zynq-zybo-z7", "xlnx,zynq-7000";
+
+	chosen {
+		/* boot.scr appends root=PARTUUID=... ro rootwait */
+		bootargs = "console=ttyPS0,115200 earlycon";
+		stdout-path = "serial0:115200n8";
+	};
+
+	aliases {
+		/* /dev/axi1 and /dev/axi2 via the axibram kernel module */
+		axi1 = &axi_bram_ctrl_0;
+		axi2 = &axi_bram_ctrl_1;
+	};
+};
