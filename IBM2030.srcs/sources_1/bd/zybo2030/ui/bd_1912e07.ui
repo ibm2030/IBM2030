@@ -1,102 +1,107 @@
 {
    "ActiveEmotionalView":"Default View",
    "Default View_ScaleFactor":"1.0",
-   "Default View_TopLeft":"-470,-134",
+   "Default View_TopLeft":"-370,-210",
    "ExpandedHierarchyInLayout":"",
    "PinnedBlocks":"",
    "PinnedPorts":"",
    "guistr":"# # String gsaved with Nlview 7.8.0 2024-04-26 e1825d835c VDI=44 GEI=38 GUI=JA:24.0 TLS
 #  -string -flagsOSRD
-preplace port DDR -pg 1 -lvl 7 -x 2210 -y 40 -defaultsOSRD
-preplace port FIXED_IO -pg 1 -lvl 7 -x 2210 -y 70 -defaultsOSRD
-preplace port hdmi_tx -pg 1 -lvl 7 -x 2210 -y 960 -defaultsOSRD
-preplace port port-id_vga_hs -pg 1 -lvl 7 -x 2210 -y 550 -defaultsOSRD
-preplace port port-id_vga_vs -pg 1 -lvl 7 -x 2210 -y 580 -defaultsOSRD
-preplace port port-id_MAX7318_SCL -pg 1 -lvl 7 -x 2210 -y 160 -defaultsOSRD
-preplace port port-id_MAX7219_CLK -pg 1 -lvl 7 -x 2210 -y 190 -defaultsOSRD
-preplace port port-id_MAX7318_SDA -pg 1 -lvl 7 -x 2210 -y 100 -defaultsOSRD
-preplace port port-id_MAX7219_LOAD -pg 1 -lvl 7 -x 2210 -y 370 -defaultsOSRD
-preplace port port-id_MAX7219_DIN -pg 1 -lvl 7 -x 2210 -y 220 -defaultsOSRD
-preplace port port-id_MAX6951_CLK -pg 1 -lvl 7 -x 2210 -y 250 -defaultsOSRD
-preplace port port-id_MAX6951_CS0 -pg 1 -lvl 7 -x 2210 -y 280 -defaultsOSRD
-preplace port port-id_MAX6951_CS1 -pg 1 -lvl 7 -x 2210 -y 310 -defaultsOSRD
-preplace port port-id_MAX6951_CS2 -pg 1 -lvl 7 -x 2210 -y 340 -defaultsOSRD
-preplace port port-id_MAX6951_CS3 -pg 1 -lvl 7 -x 2210 -y 400 -defaultsOSRD
-preplace port port-id_MAX6951_DIN -pg 1 -lvl 7 -x 2210 -y 430 -defaultsOSRD
+preplace port DDR -pg 1 -lvl 8 -x 2410 -y 40 -defaultsOSRD
+preplace port FIXED_IO -pg 1 -lvl 8 -x 2410 -y 70 -defaultsOSRD
+preplace port hdmi_tx -pg 1 -lvl 8 -x 2410 -y 960 -defaultsOSRD
+preplace port port-id_vga_hs -pg 1 -lvl 8 -x 2410 -y 550 -defaultsOSRD
+preplace port port-id_vga_vs -pg 1 -lvl 8 -x 2410 -y 580 -defaultsOSRD
+preplace port port-id_MAX7318_SCL -pg 1 -lvl 8 -x 2410 -y 160 -defaultsOSRD
+preplace port port-id_MAX7219_CLK -pg 1 -lvl 8 -x 2410 -y 190 -defaultsOSRD
+preplace port port-id_MAX7318_SDA -pg 1 -lvl 8 -x 2410 -y 100 -defaultsOSRD
+preplace port port-id_MAX7219_LOAD -pg 1 -lvl 8 -x 2410 -y 370 -defaultsOSRD
+preplace port port-id_MAX7219_DIN -pg 1 -lvl 8 -x 2410 -y 220 -defaultsOSRD
+preplace port port-id_MAX6951_CLK -pg 1 -lvl 8 -x 2410 -y 250 -defaultsOSRD
+preplace port port-id_MAX6951_CS0 -pg 1 -lvl 8 -x 2410 -y 280 -defaultsOSRD
+preplace port port-id_MAX6951_CS1 -pg 1 -lvl 8 -x 2410 -y 310 -defaultsOSRD
+preplace port port-id_MAX6951_CS2 -pg 1 -lvl 8 -x 2410 -y 340 -defaultsOSRD
+preplace port port-id_MAX6951_CS3 -pg 1 -lvl 8 -x 2410 -y 400 -defaultsOSRD
+preplace port port-id_MAX6951_DIN -pg 1 -lvl 8 -x 2410 -y 430 -defaultsOSRD
 preplace port port-id_sysclk -pg 1 -lvl 0 -x -50 -y 690 -defaultsOSRD
 preplace port port-id_serialRx -pg 1 -lvl 0 -x -50 -y 450 -defaultsOSRD
-preplace port port-id_serialTx -pg 1 -lvl 7 -x 2210 -y 840 -defaultsOSRD
+preplace port port-id_serialTx -pg 1 -lvl 8 -x 2410 -y 840 -defaultsOSRD
 preplace portBus pb -pg 1 -lvl 0 -x -50 -y 390 -defaultsOSRD
 preplace portBus sw -pg 1 -lvl 0 -x -50 -y 420 -defaultsOSRD
-preplace portBus led -pg 1 -lvl 7 -x 2210 -y 130 -defaultsOSRD
-preplace portBus vga_b -pg 1 -lvl 7 -x 2210 -y 490 -defaultsOSRD
-preplace portBus vga_r -pg 1 -lvl 7 -x 2210 -y 460 -defaultsOSRD
-preplace portBus vga_g -pg 1 -lvl 7 -x 2210 -y 520 -defaultsOSRD
-preplace inst ibm2030_0 -pg 1 -lvl 5 -x 1670 -y 470 -defaultsOSRD
-preplace inst axi_bram_ctrl_1 -pg 1 -lvl 4 -x 1290 -y 560 -defaultsOSRD
-preplace inst processing_system7_0 -pg 1 -lvl 2 -x 510 -y 100 -defaultsOSRD
+preplace portBus led -pg 1 -lvl 8 -x 2410 -y 130 -defaultsOSRD
+preplace portBus vga_b -pg 1 -lvl 8 -x 2410 -y 490 -defaultsOSRD
+preplace portBus vga_r -pg 1 -lvl 8 -x 2410 -y 460 -defaultsOSRD
+preplace portBus vga_g -pg 1 -lvl 8 -x 2410 -y 520 -defaultsOSRD
+preplace inst ibm2030_0 -pg 1 -lvl 5 -x 1540 -y 470 -defaultsOSRD
+preplace inst axi_bram_ctrl_1 -pg 1 -lvl 4 -x 1200 -y 560 -defaultsOSRD
+preplace inst processing_system7_0 -pg 1 -lvl 2 -x 430 -y -70 -defaultsOSRD
 preplace inst clk_wiz_0 -pg 1 -lvl 1 -x 110 -y 680 -defaultsOSRD
-preplace inst rst_ps7_0_50M -pg 1 -lvl 2 -x 510 -y 320 -defaultsOSRD
-preplace inst ilslice_0 -pg 1 -lvl 6 -x 2080 -y 150 -defaultsOSRD
-preplace inst axi_bram_ctrl_0 -pg 1 -lvl 4 -x 1290 -y 230 -defaultsOSRD
-preplace inst rgb2dvi_0 -pg 1 -lvl 6 -x 2080 -y 960 -defaultsOSRD
-preplace inst v_axi4s_vid_out_0 -pg 1 -lvl 5 -x 1670 -y 960 -defaultsOSRD
-preplace inst v_tc_0 -pg 1 -lvl 2 -x 510 -y 940 -defaultsOSRD
-preplace inst v_tpg_0 -pg 1 -lvl 3 -x 910 -y 1030 -defaultsOSRD
-preplace inst axis_subset_converter_0 -pg 1 -lvl 4 -x 1290 -y 1030 -defaultsOSRD
-preplace inst smartconnect_0 -pg 1 -lvl 3 -x 910 -y 270 -defaultsOSRD
+preplace inst rst_ps7_0_50M -pg 1 -lvl 2 -x 430 -y 120 -defaultsOSRD
+preplace inst ilslice_0 -pg 1 -lvl 7 -x 2280 -y 150 -defaultsOSRD
+preplace inst axi_bram_ctrl_0 -pg 1 -lvl 4 -x 1200 -y 230 -defaultsOSRD
+preplace inst rgb2dvi_0 -pg 1 -lvl 7 -x 2280 -y 960 -defaultsOSRD
+preplace inst v_axi4s_vid_out_0 -pg 1 -lvl 5 -x 1540 -y 960 -defaultsOSRD
+preplace inst v_tc_0 -pg 1 -lvl 2 -x 430 -y 940 -defaultsOSRD
+preplace inst v_tpg_0 -pg 1 -lvl 3 -x 850 -y 1030 -defaultsOSRD
+preplace inst axis_subset_converter_0 -pg 1 -lvl 4 -x 1200 -y 1030 -defaultsOSRD
+preplace inst smartconnect_0 -pg 1 -lvl 3 -x 850 -y 250 -defaultsOSRD
 preplace inst clk_wiz_1 -pg 1 -lvl 1 -x 110 -y 1220 -defaultsOSRD
-preplace inst proc_sys_reset_0 -pg 1 -lvl 2 -x 510 -y 1180 -defaultsOSRD
-preplace netloc Net 1 5 2 1840J 90 2180J
-preplace netloc clk_wiz_0_clk_out1 1 1 5 290 840 730 1120 1140 1110 1500 820 1850J
-preplace netloc clk_wiz_0_clk_out2 1 1 4 N 680 N 680 N 680 1460
-preplace netloc clk_wiz_0_clk_out3 1 1 4 N 700 N 700 N 700 1470
-preplace netloc ibm2030_0_MAX6951_CLK 1 5 2 1880J 250 NJ
-preplace netloc ibm2030_0_MAX6951_CS0 1 5 2 1890J 280 NJ
-preplace netloc ibm2030_0_MAX6951_CS1 1 5 2 1900J 310 NJ
-preplace netloc ibm2030_0_MAX6951_CS2 1 5 2 1910J 340 NJ
-preplace netloc ibm2030_0_MAX6951_CS3 1 5 2 1920J 400 NJ
-preplace netloc ibm2030_0_MAX6951_DIN 1 5 2 1930J 430 NJ
-preplace netloc ibm2030_0_MAX7219_CLK 1 5 2 1870J 230 2190J
-preplace netloc ibm2030_0_MAX7219_DIN 1 5 2 1860J 220 NJ
-preplace netloc ibm2030_0_MAX7219_LOAD 1 5 2 NJ 370 NJ
-preplace netloc ibm2030_0_MAX7318_SCL 1 5 2 1850J 210 2180J
-preplace netloc ibm2030_0_SerialTx 1 5 2 NJ 630 2190J
-preplace netloc ibm2030_0_blue 1 5 2 1950 490 NJ
-preplace netloc ibm2030_0_green 1 5 2 1960 520 NJ
-preplace netloc ibm2030_0_led 1 5 1 1830J 150n
-preplace netloc ibm2030_0_red 1 5 2 1940 460 NJ
-preplace netloc ibm2030_0_vga_hs 1 5 2 1970 550 NJ
-preplace netloc ibm2030_0_vga_vs 1 5 2 1980 580 NJ
-preplace netloc ilslice_0_Dout 1 6 1 2180J 130n
-preplace netloc pb_1 1 0 5 NJ 390 210 440 NJ 440 NJ 440 NJ
-preplace netloc processing_system7_0_FCLK_CLK0 1 1 3 320 210 710 180 1130
-preplace netloc processing_system7_0_FCLK_RESET0_N 1 1 2 310 420 700
-preplace netloc rst_ps7_0_50M_interconnect_aresetn 1 2 2 740J 360 1140
-preplace netloc rst_ps7_0_50M_mb_reset 1 0 6 20 490 N 490 710J 490 1080 730 N 730 1980
-preplace netloc serialRx_1 1 0 5 NJ 450 N 450 NJ 450 NJ 450 1470J
-preplace netloc sw_1 1 0 5 NJ 420 200 460 NJ 460 NJ 460 NJ
-preplace netloc sysclk_1 1 0 5 10 480 N 480 NJ 480 N 480 1460J
-preplace netloc v_axi4s_vid_out_0_vtg_ce 1 1 5 320 810 NJ 810 NJ 810 NJ 810 1830
-preplace netloc v_tc_0_fsync_out 1 2 1 700 950n
-preplace netloc v_tpg_0_fid 1 3 2 1080 950 1440J
-preplace netloc proc_sys_reset_0_peripheral_aresetn 1 2 3 740 1130 1130 940 1450
+preplace inst proc_sys_reset_0 -pg 1 -lvl 2 -x 430 -y 1180 -defaultsOSRD
+preplace inst channel_peripheral_0 -pg 1 -lvl 5 -x 1540 -y -10 -defaultsOSRD
+preplace inst channel_terminator_0 -pg 1 -lvl 6 -x 1930 -y -10 -defaultsOSRD
+preplace netloc Net 1 5 3 1700J 290 2030 90 2380J
+preplace netloc clk_wiz_0_clk_out1 1 1 6 200 840 670 1120 1050 1110 1370 810 NJ 810 2030
+preplace netloc clk_wiz_0_clk_out2 1 1 4 N 680 N 680 N 680 1370
+preplace netloc clk_wiz_0_clk_out3 1 1 4 N 700 N 700 N 700 1380
 preplace netloc clk_wiz_1_locked 1 1 1 200 1220n
-preplace netloc axi_bram_ctrl_0_BRAM_PORTA 1 4 1 1440 230n
-preplace netloc axi_bram_ctrl_1_BRAM_PORTA 1 4 1 1440 420n
-preplace netloc axis_subset_converter_0_M_AXIS 1 4 1 1510 880n
-preplace netloc processing_system7_0_DDR 1 2 5 700J 40 NJ 40 NJ 40 NJ 40 NJ
-preplace netloc processing_system7_0_FIXED_IO 1 2 5 NJ 70 NJ 70 NJ 70 NJ 70 NJ
-preplace netloc processing_system7_0_M_AXI_GP0 1 2 1 730 110n
-preplace netloc rgb2dvi_0_TMDS 1 6 1 NJ 960
-preplace netloc smartconnect_0_M00_AXI 1 3 1 1080 210n
-preplace netloc smartconnect_0_M01_AXI 1 3 1 1090 260n
-preplace netloc smartconnect_0_M03_AXI 1 2 2 740 400 1080
-preplace netloc v_axi4s_vid_out_0_vid_io_out 1 5 1 1930J 890n
-preplace netloc v_tc_0_vtiming_out 1 2 3 700 900 NJ 900 N
+preplace netloc ibm2030_0_MAX6951_CLK 1 5 3 NJ 420 2080 250 NJ
+preplace netloc ibm2030_0_MAX6951_CS0 1 5 3 NJ 440 2090 280 NJ
+preplace netloc ibm2030_0_MAX6951_CS1 1 5 3 1710J 450 2100 310 NJ
+preplace netloc ibm2030_0_MAX6951_CS2 1 5 3 1750J 460 2110 340 NJ
+preplace netloc ibm2030_0_MAX6951_CS3 1 5 3 NJ 500 2130 400 NJ
+preplace netloc ibm2030_0_MAX6951_DIN 1 5 3 NJ 520 2140 430 NJ
+preplace netloc ibm2030_0_MAX7219_CLK 1 5 3 1720J 310 2050 210 2390J
+preplace netloc ibm2030_0_MAX7219_DIN 1 5 3 1730J 320 2060 220 NJ
+preplace netloc ibm2030_0_MAX7219_LOAD 1 5 3 1740J 470 2120 370 NJ
+preplace netloc ibm2030_0_MAX7318_SCL 1 5 3 1710J 330 2070 230 2380J
+preplace netloc ibm2030_0_SerialTx 1 5 3 NJ 640 2180 840 NJ
+preplace netloc ibm2030_0_blue 1 5 3 1720 540 2160 490 NJ
+preplace netloc ibm2030_0_green 1 5 3 1730 550 2170 520 NJ
+preplace netloc ibm2030_0_led 1 5 2 NJ 300 2040
+preplace netloc ibm2030_0_red 1 5 3 1700 530 2150 460 NJ
+preplace netloc ibm2030_0_vga_hs 1 5 3 1740 560 2180 550 NJ
+preplace netloc ibm2030_0_vga_vs 1 5 3 1750 580 N 580 NJ
+preplace netloc ilslice_0_Dout 1 7 1 2380J 130n
+preplace netloc pb_1 1 0 5 NJ 390 220 440 NJ 440 NJ 440 NJ
+preplace netloc proc_sys_reset_0_peripheral_aresetn 1 2 3 680 1130 1040 940 1360
+preplace netloc processing_system7_0_FCLK_CLK0 1 1 4 240 -180 650 0 1040 0 N
+preplace netloc processing_system7_0_FCLK_RESET0_N 1 1 2 230 220 620
+preplace netloc rst_ps7_0_50M_interconnect_aresetn 1 2 3 660J 140 1050 20 N
+preplace netloc rst_ps7_0_50M_mb_reset 1 0 7 20 490 N 490 630J 490 1020 740 N 740 N 740 2130
+preplace netloc serialRx_1 1 0 5 NJ 450 200 470 NJ 470 NJ 470 1380J
+preplace netloc sw_1 1 0 5 NJ 420 210 460 NJ 460 NJ 460 NJ
+preplace netloc sysclk_1 1 0 5 10 480 N 480 NJ 480 N 480 1370J
+preplace netloc v_axi4s_vid_out_0_vtg_ce 1 1 5 240 820 NJ 820 NJ 820 NJ 820 1700
+preplace netloc v_tc_0_fsync_out 1 2 1 620 950n
+preplace netloc v_tpg_0_fid 1 3 2 1020 950 1350J
+preplace netloc axi_bram_ctrl_0_BRAM_PORTA 1 4 1 1350 230n
+preplace netloc axi_bram_ctrl_1_BRAM_PORTA 1 4 1 1350 420n
+preplace netloc axis_subset_converter_0_M_AXIS 1 4 1 1380 880n
+preplace netloc processing_system7_0_DDR 1 2 6 NJ -120 NJ -120 NJ -120 NJ -120 2040 40 NJ
+preplace netloc processing_system7_0_FIXED_IO 1 2 6 620J -110 NJ -110 NJ -110 NJ -110 2030 70 NJ
+preplace netloc processing_system7_0_M_AXI_GP0 1 2 1 640 -60n
+preplace netloc rgb2dvi_0_TMDS 1 7 1 NJ 960
+preplace netloc smartconnect_0_M00_AXI 1 3 1 1030 210n
+preplace netloc smartconnect_0_M01_AXI 1 3 1 1030 240n
+preplace netloc smartconnect_0_M03_AXI 1 2 2 680 340 1020
+preplace netloc v_axi4s_vid_out_0_vid_io_out 1 5 2 NJ 890 2050
+preplace netloc v_tc_0_vtiming_out 1 2 3 620 900 NJ 900 N
 preplace netloc v_tpg_0_m_axis_video 1 3 1 N 1010
-levelinfo -pg 1 -50 110 510 910 1290 1670 2080 2210
-pagesize -pg 1 -db -bbox -sgen -160 -420 2370 1460
+preplace netloc channel_peripheral_0_OUT 1 5 1 N -10
+preplace netloc ibm2030_0_MPX 1 4 2 1350 -100 1700
+preplace netloc smartconnect_0_M02_AXI 1 3 2 1020 -20 NJ
+levelinfo -pg 1 -50 110 430 850 1200 1540 1930 2280 2410
+pagesize -pg 1 -db -bbox -sgen -160 -420 2570 1460
 "
 }
 {

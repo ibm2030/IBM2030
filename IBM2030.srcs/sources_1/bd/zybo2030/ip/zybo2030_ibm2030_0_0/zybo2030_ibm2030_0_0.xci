@@ -79,6 +79,24 @@
         "bram2_rst": [ { "direction": "in" } ],
         "bram2_we": [ { "direction": "in", "size_left": "3", "size_right": "0" } ],
         "bram2_rddata": [ { "direction": "out", "size_left": "31", "size_right": "0" } ],
+        "MPX_BUS_OUT": [ { "direction": "out", "size_left": "8", "size_right": "0" } ],
+        "MPX_BUS_IN": [ { "direction": "in", "size_left": "8", "size_right": "0", "driver_value": "0" } ],
+        "MPX_ADR_OUT": [ { "direction": "out" } ],
+        "MPX_CMD_OUT": [ { "direction": "out" } ],
+        "MPX_SRV_OUT": [ { "direction": "out" } ],
+        "MPX_OPL_OUT": [ { "direction": "out" } ],
+        "MPX_HLD_OUT": [ { "direction": "out" } ],
+        "MPX_SEL_OUT": [ { "direction": "out" } ],
+        "MPX_SUP_OUT": [ { "direction": "out" } ],
+        "MPX_MTR_OUT": [ { "direction": "out" } ],
+        "MPX_CLK_OUT": [ { "direction": "out" } ],
+        "MPX_ADR_IN": [ { "direction": "in", "driver_value": "0" } ],
+        "MPX_STA_IN": [ { "direction": "in", "driver_value": "0" } ],
+        "MPX_SRV_IN": [ { "direction": "in", "driver_value": "0" } ],
+        "MPX_OPL_IN": [ { "direction": "in", "driver_value": "0" } ],
+        "MPX_SEL_IN": [ { "direction": "in", "driver_value": "0" } ],
+        "MPX_REQ_IN": [ { "direction": "in", "driver_value": "0" } ],
+        "MPX_MTR_IN": [ { "direction": "in", "driver_value": "0" } ],
         "sysclk": [ { "direction": "in" } ],
         "clk50M": [ { "direction": "in" } ],
         "clk40M": [ { "direction": "in" } ]
@@ -128,6 +146,31 @@
             "RST": [ { "physical_name": "bram2_rst" } ]
           }
         },
+        "MPX": {
+          "vlnv": "ljw.me.uk:interface:s360_channel:1.0",
+          "abstraction_type": "ljw.me.uk:interface:s360_channel_rtl:1.0",
+          "mode": "master",
+          "port_maps": {
+            "BUS_OUT": [ { "physical_name": "MPX_BUS_OUT" } ],
+            "ADR_OUT": [ { "physical_name": "MPX_ADR_OUT" } ],
+            "CMD_OUT": [ { "physical_name": "MPX_CMD_OUT" } ],
+            "SRV_OUT": [ { "physical_name": "MPX_SRV_OUT" } ],
+            "OPL_OUT": [ { "physical_name": "MPX_OPL_OUT" } ],
+            "HLD_OUT": [ { "physical_name": "MPX_HLD_OUT" } ],
+            "SEL_OUT": [ { "physical_name": "MPX_SEL_OUT" } ],
+            "SUP_OUT": [ { "physical_name": "MPX_SUP_OUT" } ],
+            "MTR_OUT": [ { "physical_name": "MPX_MTR_OUT" } ],
+            "CLK_OUT": [ { "physical_name": "MPX_CLK_OUT" } ],
+            "BUS_IN": [ { "physical_name": "MPX_BUS_IN" } ],
+            "ADR_IN": [ { "physical_name": "MPX_ADR_IN" } ],
+            "STA_IN": [ { "physical_name": "MPX_STA_IN" } ],
+            "SRV_IN": [ { "physical_name": "MPX_SRV_IN" } ],
+            "OPL_IN": [ { "physical_name": "MPX_OPL_IN" } ],
+            "SEL_IN": [ { "physical_name": "MPX_SEL_IN" } ],
+            "REQ_IN": [ { "physical_name": "MPX_REQ_IN" } ],
+            "MTR_IN": [ { "physical_name": "MPX_MTR_IN" } ]
+          }
+        },
         "MAX6951_CLK": {
           "vlnv": "xilinx.com:signal:clock:1.0",
           "abstraction_type": "xilinx.com:signal:clock_rtl:1.0",
@@ -167,5 +210,5 @@
       }
     }
   },
-  "checksum": "995047d8"
+  "checksum": "588f97e4"
 }

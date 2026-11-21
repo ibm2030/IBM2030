@@ -123,7 +123,16 @@ entity ibm2030 is
 	        bram2_rst : in std_logic;
 	        bram2_we : in std_logic_vector(3 downto 0);
 	        bram2_rddata : out std_logic_vector(31 downto 0);
-                        
+
+            -- Multiplexor channel (MPX interface, master): to the first device
+            -- Bus bits 0-7 are data, bit 8 is parity (as MPX_BUS_O/MPX_BUS_I in cpu)
+            MPX_BUS_OUT : out std_logic_vector(8 downto 0);
+            MPX_BUS_IN : in std_logic_vector(8 downto 0);
+            MPX_ADR_OUT, MPX_CMD_OUT, MPX_SRV_OUT, MPX_OPL_OUT, MPX_HLD_OUT,
+            MPX_SEL_OUT, MPX_SUP_OUT, MPX_MTR_OUT, MPX_CLK_OUT : out std_logic;
+            MPX_ADR_IN, MPX_STA_IN, MPX_SRV_IN, MPX_OPL_IN, MPX_SEL_IN,
+            MPX_REQ_IN, MPX_MTR_IN : in std_logic;
+
 			-- 125Mhz, fastest clock
 			sysclk : in std_logic;  -- K17
 			-- 50MHz clock
@@ -153,6 +162,29 @@ attribute X_INTERFACE_INFO of bram2_en : signal is "xilinx.com:interface:bram_rt
 attribute X_INTERFACE_INFO of bram2_rst : signal is "xilinx.com:interface:bram_rtl:1.0 BRAM2_CTRL RST"; 
 attribute X_INTERFACE_INFO of bram2_we : signal is "xilinx.com:interface:bram_rtl:1.0 BRAM2_CTRL WE"; 
 attribute X_INTERFACE_INFO of bram2_rddata : signal is "xilinx.com:interface:bram_rtl:1.0 BRAM2_CTRL DOUT";
+
+-- Multiplexor channel as an s360_channel interface (ip_repo/if/s360_channel_v1_0).
+-- The CPU is the master; connect MPX to the CPU interface of the first channel_peripheral.
+attribute X_INTERFACE_MODE : string;
+attribute X_INTERFACE_MODE of MPX_ADR_OUT : signal is "master";
+attribute X_INTERFACE_INFO of MPX_BUS_OUT : signal is "ljw.me.uk:interface:s360_channel_rtl:1.0 MPX BUS_OUT";
+attribute X_INTERFACE_INFO of MPX_BUS_IN  : signal is "ljw.me.uk:interface:s360_channel_rtl:1.0 MPX BUS_IN";
+attribute X_INTERFACE_INFO of MPX_ADR_OUT : signal is "ljw.me.uk:interface:s360_channel_rtl:1.0 MPX ADR_OUT";
+attribute X_INTERFACE_INFO of MPX_CMD_OUT : signal is "ljw.me.uk:interface:s360_channel_rtl:1.0 MPX CMD_OUT";
+attribute X_INTERFACE_INFO of MPX_SRV_OUT : signal is "ljw.me.uk:interface:s360_channel_rtl:1.0 MPX SRV_OUT";
+attribute X_INTERFACE_INFO of MPX_OPL_OUT : signal is "ljw.me.uk:interface:s360_channel_rtl:1.0 MPX OPL_OUT";
+attribute X_INTERFACE_INFO of MPX_HLD_OUT : signal is "ljw.me.uk:interface:s360_channel_rtl:1.0 MPX HLD_OUT";
+attribute X_INTERFACE_INFO of MPX_SEL_OUT : signal is "ljw.me.uk:interface:s360_channel_rtl:1.0 MPX SEL_OUT";
+attribute X_INTERFACE_INFO of MPX_SUP_OUT : signal is "ljw.me.uk:interface:s360_channel_rtl:1.0 MPX SUP_OUT";
+attribute X_INTERFACE_INFO of MPX_MTR_OUT : signal is "ljw.me.uk:interface:s360_channel_rtl:1.0 MPX MTR_OUT";
+attribute X_INTERFACE_INFO of MPX_CLK_OUT : signal is "ljw.me.uk:interface:s360_channel_rtl:1.0 MPX CLK_OUT";
+attribute X_INTERFACE_INFO of MPX_ADR_IN  : signal is "ljw.me.uk:interface:s360_channel_rtl:1.0 MPX ADR_IN";
+attribute X_INTERFACE_INFO of MPX_STA_IN  : signal is "ljw.me.uk:interface:s360_channel_rtl:1.0 MPX STA_IN";
+attribute X_INTERFACE_INFO of MPX_SRV_IN  : signal is "ljw.me.uk:interface:s360_channel_rtl:1.0 MPX SRV_IN";
+attribute X_INTERFACE_INFO of MPX_OPL_IN  : signal is "ljw.me.uk:interface:s360_channel_rtl:1.0 MPX OPL_IN";
+attribute X_INTERFACE_INFO of MPX_SEL_IN  : signal is "ljw.me.uk:interface:s360_channel_rtl:1.0 MPX SEL_IN";
+attribute X_INTERFACE_INFO of MPX_REQ_IN  : signal is "ljw.me.uk:interface:s360_channel_rtl:1.0 MPX REQ_IN";
+attribute X_INTERFACE_INFO of MPX_MTR_IN  : signal is "ljw.me.uk:interface:s360_channel_rtl:1.0 MPX MTR_IN";
 
 attribute X_INTERFACE_PARAMETER : string;
 attribute X_INTERFACE_PARAMETER of MAX7219_CLK : signal is "FREQ_HZ 1000000";
@@ -279,7 +311,26 @@ attribute keep of n1050Control : signal is "true";
 signal bram1_word_addr : std_logic_vector(15 downto 2);
 signal bram2_word_addr : std_logic_vector(10 downto 2);
 
+-- Multiplexor channel, in the CPU's bit order (0-7 data, 8 parity)
+signal sMPX_BUS_O, sMPX_BUS_I : std_logic_vector(0 to 8);
+signal sMPX_TAGS_O : MPX_TAGS_OUT;
+
 begin
+
+-- Multiplexor channel ports: same bit numbers as the CPU (8 = parity)
+MPX_BUS_BITS: for i in 0 to 8 generate
+    MPX_BUS_OUT(i) <= sMPX_BUS_O(i);
+    sMPX_BUS_I(i) <= MPX_BUS_IN(i);
+end generate;
+MPX_ADR_OUT <= sMPX_TAGS_O.ADR_OUT;
+MPX_CMD_OUT <= sMPX_TAGS_O.CMD_OUT;
+MPX_SRV_OUT <= sMPX_TAGS_O.SRV_OUT;
+MPX_OPL_OUT <= sMPX_TAGS_O.OPL_OUT;
+MPX_HLD_OUT <= sMPX_TAGS_O.HLD_OUT;
+MPX_SEL_OUT <= sMPX_TAGS_O.SEL_OUT;
+MPX_SUP_OUT <= sMPX_TAGS_O.SUP_OUT;
+MPX_MTR_OUT <= sMPX_TAGS_O.MTR_OUT;
+MPX_CLK_OUT <= sMPX_TAGS_O.CLK_OUT;
 
 	bram1_word_addr <= bram1_addr(15 downto 2);
 	bram2_word_addr <= bram2_addr(10 downto 2);
@@ -391,28 +442,17 @@ begin
 --			SerialInput => SI,
 --			SerialOutput => SO,
 			
-			-- Multiplexor interface not connected to anything yet
-			MPX_BUS_O => open,
-			MPX_BUS_I => (others=>'0'),
-			MPX_TAGS_O => open,
---			MPX_TAGS_O.OPL_OUT => open,
---            MPX_TAGS_O.ADR_OUT => open,
---            MPX_TAGS_O.ADR_OUT2 => open,
---            MPX_TAGS_O.CMD_OUT => open,
---            MPX_TAGS_O.STA_OUT => open,
---            MPX_TAGS_O.SRV_OUT => open,
---            MPX_TAGS_O.HLD_OUT => open,
---            MPX_TAGS_O.SEL_OUT => open,
---            MPX_TAGS_O.SUP_OUT => open,
---            MPX_TAGS_O.MTR_OUT => open,
---            MPX_TAGS_O.CLK_OUT => open,
-            MPX_TAGS_I.OPL_IN => '0',
-            MPX_TAGS_I.ADR_IN => '0',
-            MPX_TAGS_I.STA_IN => '0',
-            MPX_TAGS_I.SRV_IN => '0',
-            MPX_TAGS_I.SEL_IN => '0',
-            MPX_TAGS_I.REQ_IN => '0',
-            MPX_TAGS_I.MTR_IN => '0',
+			-- Multiplexor channel, brought out as the MPX interface
+			MPX_BUS_O => sMPX_BUS_O,
+			MPX_BUS_I => sMPX_BUS_I,
+			MPX_TAGS_O => sMPX_TAGS_O,
+            MPX_TAGS_I.OPL_IN => MPX_OPL_IN,
+            MPX_TAGS_I.ADR_IN => MPX_ADR_IN,
+            MPX_TAGS_I.STA_IN => MPX_STA_IN,
+            MPX_TAGS_I.SRV_IN => MPX_SRV_IN,
+            MPX_TAGS_I.SEL_IN => MPX_SEL_IN,
+            MPX_TAGS_I.REQ_IN => MPX_REQ_IN,
+            MPX_TAGS_I.MTR_IN => MPX_MTR_IN,
             
             -- Storage interface
 	        bram1.addr => bram1_word_addr,

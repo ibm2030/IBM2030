@@ -1,14 +1,13 @@
 {
   "design": {
     "design_info": {
-      "boundary_crc": "0x2A322FA8FFA06BD4",
+      "boundary_crc": "0x2A322FA81B17795F",
       "device": "xc7z020clg400-1",
       "gen_directory": "../../../../IBM2030.gen/sources_1/bd/zybo2030",
       "name": "zybo2030",
       "rev_ctrl_bd_flag": "RevCtrlBdOff",
       "synth_flow_mode": "None",
-      "tool_version": "2026.2",
-      "validated": "true"
+      "tool_version": "2026.2"
     },
     "design_tree": {
       "ibm2030_0": "",
@@ -25,7 +24,9 @@
       "axis_subset_converter_0": "",
       "smartconnect_0": "",
       "clk_wiz_1": "",
-      "proc_sys_reset_0": ""
+      "proc_sys_reset_0": "",
+      "channel_peripheral_0": "",
+      "channel_terminator_0": ""
     },
     "interface_ports": {
       "DDR": {
@@ -238,13 +239,7 @@
       "led": {
         "direction": "O",
         "left": "3",
-        "right": "0",
-        "parameters": {
-          "PortWidth": {
-            "value": "4",
-            "value_src": "user_prop"
-          }
-        }
+        "right": "0"
       },
       "vga_hs": {
         "direction": "O"
@@ -256,21 +251,7 @@
         "direction": "O"
       },
       "MAX7219_CLK": {
-        "direction": "O",
-        "parameters": {
-          "CLK_DOMAIN": {
-            "value": "zybo2030_ibm2030_0_0_MAX7219_CLK",
-            "value_src": "default_prop"
-          },
-          "FREQ_HZ": {
-            "value": "1000000",
-            "value_src": "const_prop"
-          },
-          "PHASE": {
-            "value": "0.0",
-            "value_src": "default_prop"
-          }
-        }
+        "direction": "O"
       },
       "MAX7318_SDA": {
         "direction": "IO"
@@ -282,21 +263,7 @@
         "direction": "O"
       },
       "MAX6951_CLK": {
-        "direction": "O",
-        "parameters": {
-          "CLK_DOMAIN": {
-            "value": "zybo2030_ibm2030_0_0_MAX6951_CLK",
-            "value_src": "default_prop"
-          },
-          "FREQ_HZ": {
-            "value": "1000000",
-            "value_src": "const_prop"
-          },
-          "PHASE": {
-            "value": "0.0",
-            "value_src": "default_prop"
-          }
-        }
+        "direction": "O"
       },
       "MAX6951_CS0": {
         "direction": "O"
@@ -317,59 +284,25 @@
         "type": "clk",
         "direction": "I",
         "parameters": {
-          "CLK_DOMAIN": {
-            "value": "zybo2030_sysclk",
-            "value_src": "default"
-          },
           "FREQ_HZ": {
             "value": "125000000"
-          },
-          "FREQ_TOLERANCE_HZ": {
-            "value": "0",
-            "value_src": "default"
-          },
-          "INSERT_VIP": {
-            "value": "0",
-            "value_src": "default"
-          },
-          "PHASE": {
-            "value": "0.0",
-            "value_src": "default"
           }
         }
       },
       "vga_b": {
         "direction": "O",
         "left": "3",
-        "right": "0",
-        "parameters": {
-          "PortWidth": {
-            "value": "4",
-            "value_src": "ip_prop"
-          }
-        }
+        "right": "0"
       },
       "vga_r": {
         "direction": "O",
         "left": "3",
-        "right": "0",
-        "parameters": {
-          "PortWidth": {
-            "value": "4",
-            "value_src": "ip_prop"
-          }
-        }
+        "right": "0"
       },
       "vga_g": {
         "direction": "O",
         "left": "3",
-        "right": "0",
-        "parameters": {
-          "PortWidth": {
-            "value": "4",
-            "value_src": "ip_prop"
-          }
-        }
+        "right": "0"
       },
       "serialRx": {
         "direction": "I"
@@ -529,6 +462,89 @@
                 "direction": "I"
               }
             }
+          },
+          "MPX": {
+            "mode": "Master",
+            "vlnv_bus_definition": "ljw.me.uk:interface:s360_channel:1.0",
+            "vlnv": "ljw.me.uk:interface:s360_channel_rtl:1.0",
+            "port_maps": {
+              "BUS_OUT": {
+                "physical_name": "MPX_BUS_OUT",
+                "direction": "O",
+                "left": "8",
+                "right": "0"
+              },
+              "ADR_OUT": {
+                "physical_name": "MPX_ADR_OUT",
+                "direction": "O"
+              },
+              "CMD_OUT": {
+                "physical_name": "MPX_CMD_OUT",
+                "direction": "O"
+              },
+              "SRV_OUT": {
+                "physical_name": "MPX_SRV_OUT",
+                "direction": "O"
+              },
+              "OPL_OUT": {
+                "physical_name": "MPX_OPL_OUT",
+                "direction": "O"
+              },
+              "HLD_OUT": {
+                "physical_name": "MPX_HLD_OUT",
+                "direction": "O"
+              },
+              "SEL_OUT": {
+                "physical_name": "MPX_SEL_OUT",
+                "direction": "O"
+              },
+              "SUP_OUT": {
+                "physical_name": "MPX_SUP_OUT",
+                "direction": "O"
+              },
+              "MTR_OUT": {
+                "physical_name": "MPX_MTR_OUT",
+                "direction": "O"
+              },
+              "CLK_OUT": {
+                "physical_name": "MPX_CLK_OUT",
+                "direction": "O"
+              },
+              "BUS_IN": {
+                "physical_name": "MPX_BUS_IN",
+                "direction": "I",
+                "left": "8",
+                "right": "0"
+              },
+              "ADR_IN": {
+                "physical_name": "MPX_ADR_IN",
+                "direction": "I"
+              },
+              "STA_IN": {
+                "physical_name": "MPX_STA_IN",
+                "direction": "I"
+              },
+              "SRV_IN": {
+                "physical_name": "MPX_SRV_IN",
+                "direction": "I"
+              },
+              "OPL_IN": {
+                "physical_name": "MPX_OPL_IN",
+                "direction": "I"
+              },
+              "SEL_IN": {
+                "physical_name": "MPX_SEL_IN",
+                "direction": "I"
+              },
+              "REQ_IN": {
+                "physical_name": "MPX_REQ_IN",
+                "direction": "I"
+              },
+              "MTR_IN": {
+                "physical_name": "MPX_MTR_IN",
+                "direction": "I"
+              }
+            }
           }
         },
         "ports": {
@@ -602,35 +618,17 @@
           "red": {
             "direction": "O",
             "left": "3",
-            "right": "0",
-            "parameters": {
-              "PortWidth": {
-                "value": "4",
-                "value_src": "ip_prop"
-              }
-            }
+            "right": "0"
           },
           "blue": {
             "direction": "O",
             "left": "3",
-            "right": "0",
-            "parameters": {
-              "PortWidth": {
-                "value": "4",
-                "value_src": "ip_prop"
-              }
-            }
+            "right": "0"
           },
           "green": {
             "direction": "O",
             "left": "3",
-            "right": "0",
-            "parameters": {
-              "PortWidth": {
-                "value": "4",
-                "value_src": "ip_prop"
-              }
-            }
+            "right": "0"
           },
           "vga_hs": {
             "direction": "O"
@@ -651,55 +649,13 @@
             "direction": "O"
           },
           "sysclk": {
-            "direction": "I",
-            "parameters": {
-              "FREQ_HZ": {
-                "value": "125000000",
-                "value_src": "user_prop"
-              },
-              "PHASE": {
-                "value": "0.0",
-                "value_src": "default_prop"
-              },
-              "CLK_DOMAIN": {
-                "value": "zybo2030_sysclk",
-                "value_src": "default_prop"
-              }
-            }
+            "direction": "I"
           },
           "clk50M": {
-            "direction": "I",
-            "parameters": {
-              "FREQ_HZ": {
-                "value": "50000000",
-                "value_src": "ip_prop"
-              },
-              "PHASE": {
-                "value": "0.0",
-                "value_src": "ip_prop"
-              },
-              "CLK_DOMAIN": {
-                "value": "zybo2030_clk_wiz_0_0_clk_out1",
-                "value_src": "ip_prop"
-              }
-            }
+            "direction": "I"
           },
           "clk40M": {
-            "direction": "I",
-            "parameters": {
-              "FREQ_HZ": {
-                "value": "40000000",
-                "value_src": "ip_prop"
-              },
-              "PHASE": {
-                "value": "0.0",
-                "value_src": "ip_prop"
-              },
-              "CLK_DOMAIN": {
-                "value": "zybo2030_clk_wiz_0_0_clk_out1",
-                "value_src": "ip_prop"
-              }
-            }
+            "direction": "I"
           }
         }
       },
@@ -2627,6 +2583,515 @@
         "xci_path": "ip/zybo2030_proc_sys_reset_0_0/zybo2030_proc_sys_reset_0_0.xci",
         "inst_hier_path": "proc_sys_reset_0",
         "has_run_ip_tcl": "true"
+      },
+      "channel_peripheral_0": {
+        "vlnv": "xilinx.com:module_ref:channel_peripheral:1.0",
+        "ip_revision": "1",
+        "xci_name": "zybo2030_channel_peripheral_0_0",
+        "xci_path": "ip/zybo2030_channel_peripheral_0_0/zybo2030_channel_peripheral_0_0.xci",
+        "inst_hier_path": "channel_peripheral_0",
+        "has_run_ip_tcl": "true",
+        "parameters": {
+          "DEVICE_ADDRESS": {
+            "value": "\"00001101\""
+          },
+          "HIGH_PRIORITY": {
+            "value": "true"
+          }
+        },
+        "reference_info": {
+          "ref_type": "hdl",
+          "ref_name": "channel_peripheral",
+          "boundary_crc": "0x0"
+        },
+        "interface_ports": {
+          "CPU": {
+            "mode": "Slave",
+            "vlnv_bus_definition": "ljw.me.uk:interface:s360_channel:1.0",
+            "vlnv": "ljw.me.uk:interface:s360_channel_rtl:1.0",
+            "port_maps": {
+              "BUS_OUT": {
+                "physical_name": "CPU_BUS_OUT",
+                "direction": "I",
+                "left": "8",
+                "right": "0"
+              },
+              "ADR_OUT": {
+                "physical_name": "CPU_ADR_OUT",
+                "direction": "I"
+              },
+              "CMD_OUT": {
+                "physical_name": "CPU_CMD_OUT",
+                "direction": "I"
+              },
+              "SRV_OUT": {
+                "physical_name": "CPU_SRV_OUT",
+                "direction": "I"
+              },
+              "OPL_OUT": {
+                "physical_name": "CPU_OPL_OUT",
+                "direction": "I"
+              },
+              "HLD_OUT": {
+                "physical_name": "CPU_HLD_OUT",
+                "direction": "I"
+              },
+              "SEL_OUT": {
+                "physical_name": "CPU_SEL_OUT",
+                "direction": "I"
+              },
+              "SUP_OUT": {
+                "physical_name": "CPU_SUP_OUT",
+                "direction": "I"
+              },
+              "MTR_OUT": {
+                "physical_name": "CPU_MTR_OUT",
+                "direction": "I"
+              },
+              "CLK_OUT": {
+                "physical_name": "CPU_CLK_OUT",
+                "direction": "I"
+              },
+              "BUS_IN": {
+                "physical_name": "CPU_BUS_IN",
+                "direction": "O",
+                "left": "8",
+                "right": "0"
+              },
+              "ADR_IN": {
+                "physical_name": "CPU_ADR_IN",
+                "direction": "O"
+              },
+              "STA_IN": {
+                "physical_name": "CPU_STA_IN",
+                "direction": "O"
+              },
+              "SRV_IN": {
+                "physical_name": "CPU_SRV_IN",
+                "direction": "O"
+              },
+              "OPL_IN": {
+                "physical_name": "CPU_OPL_IN",
+                "direction": "O"
+              },
+              "SEL_IN": {
+                "physical_name": "CPU_SEL_IN",
+                "direction": "O"
+              },
+              "REQ_IN": {
+                "physical_name": "CPU_REQ_IN",
+                "direction": "O"
+              },
+              "MTR_IN": {
+                "physical_name": "CPU_MTR_IN",
+                "direction": "O"
+              }
+            }
+          },
+          "OUT": {
+            "mode": "Master",
+            "vlnv_bus_definition": "ljw.me.uk:interface:s360_channel:1.0",
+            "vlnv": "ljw.me.uk:interface:s360_channel_rtl:1.0",
+            "port_maps": {
+              "BUS_OUT": {
+                "physical_name": "OUT_BUS_OUT",
+                "direction": "O",
+                "left": "8",
+                "right": "0"
+              },
+              "ADR_OUT": {
+                "physical_name": "OUT_ADR_OUT",
+                "direction": "O"
+              },
+              "CMD_OUT": {
+                "physical_name": "OUT_CMD_OUT",
+                "direction": "O"
+              },
+              "SRV_OUT": {
+                "physical_name": "OUT_SRV_OUT",
+                "direction": "O"
+              },
+              "OPL_OUT": {
+                "physical_name": "OUT_OPL_OUT",
+                "direction": "O"
+              },
+              "HLD_OUT": {
+                "physical_name": "OUT_HLD_OUT",
+                "direction": "O"
+              },
+              "SEL_OUT": {
+                "physical_name": "OUT_SEL_OUT",
+                "direction": "O"
+              },
+              "SUP_OUT": {
+                "physical_name": "OUT_SUP_OUT",
+                "direction": "O"
+              },
+              "MTR_OUT": {
+                "physical_name": "OUT_MTR_OUT",
+                "direction": "O"
+              },
+              "CLK_OUT": {
+                "physical_name": "OUT_CLK_OUT",
+                "direction": "O"
+              },
+              "BUS_IN": {
+                "physical_name": "OUT_BUS_IN",
+                "direction": "I",
+                "left": "8",
+                "right": "0"
+              },
+              "ADR_IN": {
+                "physical_name": "OUT_ADR_IN",
+                "direction": "I"
+              },
+              "STA_IN": {
+                "physical_name": "OUT_STA_IN",
+                "direction": "I"
+              },
+              "SRV_IN": {
+                "physical_name": "OUT_SRV_IN",
+                "direction": "I"
+              },
+              "OPL_IN": {
+                "physical_name": "OUT_OPL_IN",
+                "direction": "I"
+              },
+              "SEL_IN": {
+                "physical_name": "OUT_SEL_IN",
+                "direction": "I"
+              },
+              "REQ_IN": {
+                "physical_name": "OUT_REQ_IN",
+                "direction": "I"
+              },
+              "MTR_IN": {
+                "physical_name": "OUT_MTR_IN",
+                "direction": "I"
+              }
+            }
+          },
+          "S_AXI": {
+            "mode": "Slave",
+            "vlnv_bus_definition": "xilinx.com:interface:aximm:1.0",
+            "vlnv": "xilinx.com:interface:aximm_rtl:1.0",
+            "parameters": {
+              "PROTOCOL": {
+                "value": "AXI4LITE",
+                "value_src": "constant"
+              },
+              "DATA_WIDTH": {
+                "value": "32",
+                "value_src": "constant"
+              },
+              "ADDR_WIDTH": {
+                "value": "14",
+                "value_src": "constant"
+              },
+              "ID_WIDTH": {
+                "value": "0",
+                "value_src": "constant"
+              },
+              "AWUSER_WIDTH": {
+                "value": "0",
+                "value_src": "constant"
+              },
+              "ARUSER_WIDTH": {
+                "value": "0",
+                "value_src": "constant"
+              },
+              "WUSER_WIDTH": {
+                "value": "0",
+                "value_src": "constant"
+              },
+              "RUSER_WIDTH": {
+                "value": "0",
+                "value_src": "constant"
+              },
+              "BUSER_WIDTH": {
+                "value": "0",
+                "value_src": "constant"
+              },
+              "READ_WRITE_MODE": {
+                "value": "READ_WRITE",
+                "value_src": "constant"
+              },
+              "HAS_BURST": {
+                "value": "0",
+                "value_src": "constant"
+              },
+              "HAS_LOCK": {
+                "value": "0",
+                "value_src": "constant"
+              },
+              "HAS_PROT": {
+                "value": "1",
+                "value_src": "constant"
+              },
+              "HAS_CACHE": {
+                "value": "0",
+                "value_src": "constant"
+              },
+              "HAS_QOS": {
+                "value": "0",
+                "value_src": "constant"
+              },
+              "HAS_REGION": {
+                "value": "0",
+                "value_src": "constant"
+              },
+              "HAS_WSTRB": {
+                "value": "1",
+                "value_src": "constant"
+              },
+              "HAS_BRESP": {
+                "value": "1",
+                "value_src": "constant"
+              },
+              "HAS_RRESP": {
+                "value": "1",
+                "value_src": "constant"
+              },
+              "SUPPORTS_NARROW_BURST": {
+                "value": "0",
+                "value_src": "auto"
+              },
+              "NUM_READ_OUTSTANDING": {
+                "value": "1",
+                "value_src": "auto"
+              },
+              "NUM_WRITE_OUTSTANDING": {
+                "value": "1",
+                "value_src": "auto"
+              },
+              "MAX_BURST_LENGTH": {
+                "value": "1",
+                "value_src": "auto"
+              }
+            },
+            "memory_map_ref": "S_AXI",
+            "port_maps": {
+              "AWADDR": {
+                "physical_name": "s_axi_awaddr",
+                "direction": "I",
+                "left": "13",
+                "right": "0"
+              },
+              "AWPROT": {
+                "physical_name": "s_axi_awprot",
+                "direction": "I",
+                "left": "2",
+                "right": "0"
+              },
+              "AWVALID": {
+                "physical_name": "s_axi_awvalid",
+                "direction": "I"
+              },
+              "AWREADY": {
+                "physical_name": "s_axi_awready",
+                "direction": "O"
+              },
+              "WDATA": {
+                "physical_name": "s_axi_wdata",
+                "direction": "I",
+                "left": "31",
+                "right": "0"
+              },
+              "WSTRB": {
+                "physical_name": "s_axi_wstrb",
+                "direction": "I",
+                "left": "3",
+                "right": "0"
+              },
+              "WVALID": {
+                "physical_name": "s_axi_wvalid",
+                "direction": "I"
+              },
+              "WREADY": {
+                "physical_name": "s_axi_wready",
+                "direction": "O"
+              },
+              "BRESP": {
+                "physical_name": "s_axi_bresp",
+                "direction": "O",
+                "left": "1",
+                "right": "0"
+              },
+              "BVALID": {
+                "physical_name": "s_axi_bvalid",
+                "direction": "O"
+              },
+              "BREADY": {
+                "physical_name": "s_axi_bready",
+                "direction": "I"
+              },
+              "ARADDR": {
+                "physical_name": "s_axi_araddr",
+                "direction": "I",
+                "left": "13",
+                "right": "0"
+              },
+              "ARPROT": {
+                "physical_name": "s_axi_arprot",
+                "direction": "I",
+                "left": "2",
+                "right": "0"
+              },
+              "ARVALID": {
+                "physical_name": "s_axi_arvalid",
+                "direction": "I"
+              },
+              "ARREADY": {
+                "physical_name": "s_axi_arready",
+                "direction": "O"
+              },
+              "RDATA": {
+                "physical_name": "s_axi_rdata",
+                "direction": "O",
+                "left": "31",
+                "right": "0"
+              },
+              "RRESP": {
+                "physical_name": "s_axi_rresp",
+                "direction": "O",
+                "left": "1",
+                "right": "0"
+              },
+              "RVALID": {
+                "physical_name": "s_axi_rvalid",
+                "direction": "O"
+              },
+              "RREADY": {
+                "physical_name": "s_axi_rready",
+                "direction": "I"
+              }
+            }
+          }
+        },
+        "ports": {
+          "s_axi_aclk": {
+            "type": "clk",
+            "direction": "I",
+            "parameters": {
+              "ASSOCIATED_BUSIF": {
+                "value": "S_AXI",
+                "value_src": "constant"
+              },
+              "ASSOCIATED_RESET": {
+                "value": "s_axi_aresetn",
+                "value_src": "constant"
+              }
+            }
+          },
+          "s_axi_aresetn": {
+            "type": "rst",
+            "direction": "I",
+            "parameters": {
+              "POLARITY": {
+                "value": "ACTIVE_LOW",
+                "value_src": "constant"
+              }
+            }
+          }
+        }
+      },
+      "channel_terminator_0": {
+        "vlnv": "xilinx.com:module_ref:channel_terminator:1.0",
+        "ip_revision": "1",
+        "xci_name": "zybo2030_channel_terminator_0_0",
+        "xci_path": "ip/zybo2030_channel_terminator_0_0/zybo2030_channel_terminator_0_0.xci",
+        "inst_hier_path": "channel_terminator_0",
+        "has_run_ip_tcl": "true",
+        "reference_info": {
+          "ref_type": "hdl",
+          "ref_name": "channel_terminator",
+          "boundary_crc": "0x0"
+        },
+        "interface_ports": {
+          "CPU": {
+            "mode": "Slave",
+            "vlnv_bus_definition": "ljw.me.uk:interface:s360_channel:1.0",
+            "vlnv": "ljw.me.uk:interface:s360_channel_rtl:1.0",
+            "port_maps": {
+              "BUS_OUT": {
+                "physical_name": "CPU_BUS_OUT",
+                "direction": "I",
+                "left": "8",
+                "right": "0"
+              },
+              "ADR_OUT": {
+                "physical_name": "CPU_ADR_OUT",
+                "direction": "I"
+              },
+              "CMD_OUT": {
+                "physical_name": "CPU_CMD_OUT",
+                "direction": "I"
+              },
+              "SRV_OUT": {
+                "physical_name": "CPU_SRV_OUT",
+                "direction": "I"
+              },
+              "OPL_OUT": {
+                "physical_name": "CPU_OPL_OUT",
+                "direction": "I"
+              },
+              "HLD_OUT": {
+                "physical_name": "CPU_HLD_OUT",
+                "direction": "I"
+              },
+              "SEL_OUT": {
+                "physical_name": "CPU_SEL_OUT",
+                "direction": "I"
+              },
+              "SUP_OUT": {
+                "physical_name": "CPU_SUP_OUT",
+                "direction": "I"
+              },
+              "MTR_OUT": {
+                "physical_name": "CPU_MTR_OUT",
+                "direction": "I"
+              },
+              "CLK_OUT": {
+                "physical_name": "CPU_CLK_OUT",
+                "direction": "I"
+              },
+              "BUS_IN": {
+                "physical_name": "CPU_BUS_IN",
+                "direction": "O",
+                "left": "8",
+                "right": "0"
+              },
+              "ADR_IN": {
+                "physical_name": "CPU_ADR_IN",
+                "direction": "O"
+              },
+              "STA_IN": {
+                "physical_name": "CPU_STA_IN",
+                "direction": "O"
+              },
+              "SRV_IN": {
+                "physical_name": "CPU_SRV_IN",
+                "direction": "O"
+              },
+              "OPL_IN": {
+                "physical_name": "CPU_OPL_IN",
+                "direction": "O"
+              },
+              "SEL_IN": {
+                "physical_name": "CPU_SEL_IN",
+                "direction": "O"
+              },
+              "REQ_IN": {
+                "physical_name": "CPU_REQ_IN",
+                "direction": "O"
+              },
+              "MTR_IN": {
+                "physical_name": "CPU_MTR_IN",
+                "direction": "O"
+              }
+            }
+          }
+        }
       }
     },
     "interface_nets": {
@@ -2646,6 +3111,18 @@
         "interface_ports": [
           "axis_subset_converter_0/M_AXIS",
           "v_axi4s_vid_out_0/video_in"
+        ]
+      },
+      "channel_peripheral_0_OUT": {
+        "interface_ports": [
+          "channel_peripheral_0/OUT",
+          "channel_terminator_0/CPU"
+        ]
+      },
+      "ibm2030_0_MPX": {
+        "interface_ports": [
+          "ibm2030_0/MPX",
+          "channel_peripheral_0/CPU"
         ]
       },
       "processing_system7_0_DDR": {
@@ -2682,6 +3159,12 @@
         "interface_ports": [
           "smartconnect_0/M01_AXI",
           "axi_bram_ctrl_1/S_AXI"
+        ]
+      },
+      "smartconnect_0_M02_AXI": {
+        "interface_ports": [
+          "smartconnect_0/M02_AXI",
+          "channel_peripheral_0/S_AXI"
         ]
       },
       "smartconnect_0_M03_AXI": {
@@ -2876,7 +3359,8 @@
           "axi_bram_ctrl_0/s_axi_aclk",
           "processing_system7_0/M_AXI_GP0_ACLK",
           "rst_ps7_0_50M/slowest_sync_clk",
-          "smartconnect_0/aclk"
+          "smartconnect_0/aclk",
+          "channel_peripheral_0/s_axi_aclk"
         ]
       },
       "processing_system7_0_FCLK_RESET0_N": {
@@ -2891,7 +3375,8 @@
           "rst_ps7_0_50M/interconnect_aresetn",
           "axi_bram_ctrl_1/s_axi_aresetn",
           "axi_bram_ctrl_0/s_axi_aresetn",
-          "smartconnect_0/aresetn"
+          "smartconnect_0/aresetn",
+          "channel_peripheral_0/s_axi_aresetn"
         ]
       },
       "rst_ps7_0_50M_mb_reset": {
@@ -2917,9 +3402,9 @@
       "sysclk_1": {
         "ports": [
           "sysclk",
-          "ibm2030_0/sysclk",
           "clk_wiz_0/clk_in1",
-          "clk_wiz_1/clk_in1"
+          "clk_wiz_1/clk_in1",
+          "ibm2030_0/sysclk"
         ]
       },
       "v_axi4s_vid_out_0_vtg_ce": {

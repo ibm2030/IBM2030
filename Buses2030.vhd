@@ -112,9 +112,9 @@ end record E_SW_BUS_Type;
 type MPX_TAGS_OUT is record
 	OPL_OUT,
 	ADR_OUT,
-	ADR_OUT2, -- What is this?
+--	ADR_OUT2, -- What is this?
 	CMD_OUT,
-	STA_OUT,
+--	STA_OUT,
 	SRV_OUT,
 	HLD_OUT,
 	SEL_OUT,
