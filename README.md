@@ -128,7 +128,8 @@ cp -r $REPO/edf/meta-user $EDF/sources/meta-user
 
 `edf/meta-user` holds:
 * the `axibram` driver
-* the `ls-dump`, `ms-dump` and `hdmi-tpg` recipes
+* the `s360chan` driver for the channel peripherals (`PCH00D`, `PRT00C`, ...)
+* the `ls-dump`, `ms-dump`, `hdmi-tpg` and `s360dev` recipes
 * the U-Boot and kernel configuration fragments
 * `system-user.dtsi`
 
@@ -160,7 +161,7 @@ Edit `$EDF/build/conf/local.conf` and add these lines at the end. If `gen-machin
 
 ```
 MACHINE = "zybo2030"
-IMAGE_INSTALL:append = " axibram ls-dump ms-dump hdmi-tpg"
+IMAGE_INSTALL:append = " axibram ls-dump ms-dump hdmi-tpg s360chan s360dev"
 IMAGE_FSTYPES:append = " wic"
 ROOT_PARTNUM:pn-u-boot-xlnx-scr = "2"
 DEFAULT_UBOOT_XLNX_BOOT_SCR:pn-u-boot-xlnx-scr = "xilinx-default-sd.cmd"
@@ -229,6 +230,39 @@ sudo hdmi_tpg -s            # stop
 ```
 
 `hdmi_tpg` writes the generator's registers at `0x43C10000` through `/dev/mem`.
+
+#### Channel devices: card reader, card punch, printer
+
+Each `channel_peripheral` block in the design is an I/O device on the Model 30 multiplexor channel. The `s360chan` driver makes each one a character device named after the block, for example `/dev/pch00d` and `/dev/prt00c`.
+`dmesg | grep s360chan` shows the device address, priority, buffer size and interrupt of each.
+The driver's interface is described in `edf/meta-user/recipes-modules/s360chan/files/s360chan.h`.
+
+`s360dev` gives a device its behaviour by running the card reader, card punch or printer handler from the Hercules emulator ([spinhawk](https://github.com/rbowler/spinhawk) `cardrdr.c`, `cardpch.c`, `printer.c`).
+It takes the device, the device type and the handler's arguments, as in a Hercules device statement:
+
+```
+sudo s360dev /dev/pch00d 2540P /home/amd-edf/punch.txt ascii    # card punch to an ASCII file
+sudo s360dev /dev/prt00c 1403 /home/amd-edf/print.txt crlf      # printer
+sudo s360dev /dev/rdr012 2540R /home/amd-edf/deck.txt ascii eof # card reader (a block named RDR012)
+```
+
+Device types: `1442`, `2501`, `2540R`, `3505` (reader), `2540P`, `3525` (punch), `1403`, `3211` (printer).
+Options: `-b` Burst mode (default Multiplex), `-t usec` byte transfer time, `-v` log each command. `kill -HUP` re-opens the files, `kill -USR1` logs the handler settings, counts and device status, and `kill -TERM` stops it.
+
+`s360dev -s` shows the state of one or more devices, even while `s360dev` is running on them:
+
+```
+$ s360dev -s /dev/rdr00c
+/dev/rdr00c: RDR00C, device 0C, low priority, 80 byte buffer, byte time 1250 us
+  status  00000000: last command 00, count 0, idle
+  state   00080000: IDLE, in-tags, out-tags OPL, select down, bus out 00
+```
+
+The status line shows the last command, the byte count and the device flags (CMD_PENDING, BUSY, DONE, STOPPED, ATTN_PENDING, CONNECTED, RESET, HALTED).
+The state line shows the hardware state machine, the in-tags the device is driving, the out-tags from the channel, the select line and Bus Out. If Operational Out is down, the channel is holding the device in reset.
+
+A Write is passed to the handler after its data has been received, when the device has already ended the operation. If the handler then reports an error (for example, the output file cannot be written), the Unit Check is presented on the next command, with the sense bytes kept for a following Sense.
+Socket devices (`sockdev`) are not supported.
 
 For passwordless root login on the console, add the following to `local.conf` and rebuild. Only do this on a trusted network:
 

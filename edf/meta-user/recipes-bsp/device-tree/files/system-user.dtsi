@@ -47,5 +47,14 @@
 		/* /dev/axi1 and /dev/axi2 via the axibram kernel module */
 		axi1 = &axi_bram_ctrl_0;
 		axi2 = &axi_bram_ctrl_1;
+		/*
+		 * Channel peripherals: /dev/<alias> via the s360chan kernel module.
+		 * The block names (the labels) do not reach the Linux device tree,
+		 * so each block needs an alias here. Keep in step with the block
+		 * design: a label that no longer exists stops the build.
+		 */
+		pch00d = &PCH00D;
+		prt00e = &PRT00E;
+		rdr00c = &RDR00C;
 	};
 };

@@ -72,3 +72,7 @@ import_ise_summary.txt
 /ibm2030_usage.xml
 /ibm2030_summary.html
 /ibm2030_envsettings.html
+
+# --- make (SD card image) ----------------------------------------------------
+/.make/
+/zybo2030-sd.wic
