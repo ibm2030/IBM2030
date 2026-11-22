@@ -192,7 +192,6 @@ signal Z_0 : std_logic;
 signal N_CTRL_N : std_logic;
 signal ALU_CHK_LCH : std_logic;
 signal	SELECT_CPU_BUMP : std_logic;
-signal	sMPX_BUS_O : std_logic_vector(0 to 8);
 signal	P_1050_SEL_OUT : STD_LOGIC;
 signal	P_1050_SEL_IN : STD_LOGIC;
 signal	n1050_REQ_IN : STD_LOGIC;
@@ -854,7 +853,7 @@ begin
 		IND_CHK_ALU => IND_CHK_ALU,
 		
         -- Selector & Mpx channels
-        MPX_BUS_O => sMPX_BUS_O,
+        MPX_BUS_O => MPX_BUS_O,
 		MPX_BUS_I => MPX_BUS_I,
 		MPX_TAGS_O => MPX_TAGS_O,
 		MPX_TAGS_I => MPX_TAGS_I,
