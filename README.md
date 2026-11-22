@@ -5,10 +5,10 @@ Lawrence Wilkinson lawrence@ljw.me.uk http://www.ljw.me.uk/ibm360
 THIS IS A WORK IN PROGRESS
 
 There are four main components to this release:
-* VHDL for the CPU (with 64k storage) and Multiplexer channel
-* The microcode image (4k x 55)
-* The I/O support devices (Block Diagram)
-* The processor configuration
+- VHDL for the CPU (with 64k storage) and Multiplexer channel
+- The microcode image (4k x 55)
+- The I/O support devices (Block Diagram)
+- The processor configuration
 
 I am not claiming copyright to the microcode image - this is based on IBM manuals from 1964-1965 which may or may not be copyrighted themselves.
 
@@ -16,31 +16,31 @@ The VHDL is based on the IBM Maintenance Diagram Manual (MDM), which can be foun
 
 As supplied, the compiled system is suitable for a Digilent Zybo Z7-20 board, see https://store.digilentinc.com/zybo-z7-zynq-7000-arm-fpga-soc-development-board/
 It uses the following I/O:
-* VGA output via Digilent VGA adapter on JC/JD
-* Serial console output via Digilent RS232 adapter on JA
-** TX (K16)
-** RX (K14)
-* HDMI output
-* SPI output for Front Panel LEDs
-** CLK (V8)
-** LOAD (W8)
-** DIN (U7)
-* SPI input for Front Panel Switches
-** SCL (V12)
-** SDA (W16)
-* Parallel I/O for a subset of the switches and LEDs
-** BTN0 (K18) Reset
-** BTN1 (P16) Start
-** BTN2 (K19) Load
-** BTN3 (Y16) Stop
-** SW0 (G15) Lamp Test
-** SW1 (P15) Single Cycle
-** SW2 (W13) Single Instruction
-** SW3 (T16)
-** LD0 (M14) MAN
-** LD1 (M15) WAIT
-** LD2 (G14) TEST
-** LD3 (D18) LOAD
+- VGA output via Digilent VGA adapter on JC/JD
+- Serial console output via Digilent RS232 adapter on JA
+ - TX (K16)
+ - RX (K14)
+- HDMI output
+- SPI output for Front Panel LEDs
+ - CLK (V8)
+ - LOAD (W8)
+ - DIN (U7)
+- SPI input for Front Panel Switches
+ - SCL (V12)
+ - SDA (W16)
+- Parallel I/O for a subset of the switches and LEDs
+ - BTN0 (K18) Reset
+ - BTN1 (P16) Start
+ - BTN2 (K19) Load
+ - BTN3 (Y16) Stop
+ - SW0 (G15) Lamp Test
+ - SW1 (P15) Single Cycle
+ - SW2 (W13) Single Instruction
+ - SW3 (T16)
+ - LD0 (M14) MAN
+ - LD1 (M15) WAIT
+ - LD2 (G14) TEST
+ - LD3 (D18) LOAD
 
 If using an alternative board, it may be sufficient to modify the UCF file to reallocate inputs and outputs
 
@@ -52,7 +52,14 @@ Building the SD card (Zybo Z7-20, Linux boot)
 These steps take a modified VHDL design through to a bootable SD card. They were last used with Vivado/Vitis 2026.2 and AMD EDF release `amd-edf-rel-v26.11` (Yocto Wrynose).
 EDF, the AMD Embedded Development Framework, replaced PetaLinux, which ended with release 2025.2. EDF is AMD's Yocto Project layers without the `petalinux-*` commands.
 The PetaLinux project configuration that was used before EDF is in the git history: the `petalinux/` directory up to commit `b1a03d2`.
-See the [PetaLinux to EDF Migration Guide](https://edf.docs.amd.com/en/latest/petalinux-to-edf-migration-guide.html) and [Setting Up the Yocto Environment](https://edf.docs.amd.com/en/latest/yocto/setting-up-the-yocto-environment.html).
+AMD documentation for EDF and Yocto:
+* [AMD EDF Documentation](https://edf.docs.amd.com/en/latest/): start here; the overview is [AMD Embedded Development Framework (EDF)](https://edf.docs.amd.com/en/latest/amd-embedded-development-framework-edf.html)
+* [PetaLinux to EDF Migration Guide](https://edf.docs.amd.com/en/latest/petalinux-to-edf-migration-guide.html)
+* [Yocto Project](https://edf.docs.amd.com/en/latest/yocto/index.html) section, including [Setting Up the Yocto Environment](https://edf.docs.amd.com/en/latest/yocto/setting-up-the-yocto-environment.html) and [Creating a Minimal Yocto Project Configuration](https://edf.docs.amd.com/en/latest/yocto/minimal-yocto-project-configuration.html)
+* [Custom Hardware Development](https://edf.docs.amd.com/en/latest/hwdev/custom-hardware-development.html): EDF on a board of your own design, from a Vivado `.xsa`
+* [Using the SHEL Flow to create a Yocto Project machine configuration from a .xsa file](https://edf.docs.amd.com/en/latest/shel/using-the-shel-flow-to-create-a-yocto-project-machine-configuration-from-a-xsa-file.html): `sdtgen` and `gen-machine-conf` (step 5)
+* [Build EDF Yocto with the xilinx/edf build container](https://edf.docs.amd.com/en/latest/osdev/build-edf-yocto-with-the-edf-build-container.html)
+* [Xilinx/yocto-manifests](https://github.com/Xilinx/yocto-manifests): the `repo` manifests used in step 3
 
 The paths below are examples; set them to suit your installation:
 
@@ -102,9 +109,10 @@ This step is not needed to boot Linux, because EDF builds its own boot loader (F
 
 ### 3. Create the EDF workspace (once)
 
-Allow 100-150GB of disk space and several hours for the first build. If the host is not a supported distribution, install Yocto's buildtools (below) or use AMD's `xilinx/edf` build container.
+Allow 100-150GB of disk space and several hours for the first build. If the host is not a supported distribution, install Yocto's buildtools (below) or use AMD's `xilinx/edf` build container ([Build EDF Yocto with the xilinx/edf build container](https://edf.docs.amd.com/en/latest/osdev/build-edf-yocto-with-the-edf-build-container.html)).
+AMD's instructions for this step are in [Setting Up the Yocto Environment](https://edf.docs.amd.com/en/latest/yocto/setting-up-the-yocto-environment.html).
 
-Install the Yocto host packages first. These are the Ubuntu/Mint names:
+Install the Yocto host packages first ([Yocto Project system requirements](https://docs.yoctoproject.org/ref-manual/system-requirements.html)). These are the Ubuntu/Mint names:
 
 ```bash
 sudo apt install build-essential chrpath cpio debianutils diffstat file gawk gcc git iputils-ping libacl1 \
@@ -119,6 +127,44 @@ repo init -u https://github.com/Xilinx/yocto-manifests.git -b refs/tags/amd-edf-
 repo sync
 sources/openembedded-core/scripts/install-buildtools --with-extended-buildtools   # only if host tools are too old
 ```
+
+### Steps 4-8 with `make`
+
+Once the EDF workspace exists (step 3) and the XSA has been exported (step 1), the `Makefile` in the repository root does steps 4-8. Run it from `$REPO`:
+
+```bash
+make                                    # build the SD card image
+make sdk                                # also build and install the SDK (step 10)
+make sdcard DEV=/dev/sdX CONFIRM=yes    # write the image to an SD card (erases it)
+make bootfiles BOOT=/media/$USER/boot   # copy only boot.bin and boot.scr to a mounted card
+make check                              # check the tools, the XSA and the utils/ copies
+make clean                              # forget what has been done
+make help                               # list the targets
+```
+
+The settings can be given on the command line or in the environment:
+
+| Setting   | Default                            | Meaning                                   |
+|-----------|------------------------------------|-------------------------------------------|
+| `EDF`     | `~/Xilinx/edf`                     | EDF workspace                             |
+| `VITIS`   | `~/Xilinx/2026.2/Vitis`            | Vitis install (contains `bin/sdtgen`)     |
+| `XSA`     | `$REPO/zybo2030_wrapper.xsa`       | exported hardware                         |
+| `MACHINE` | `zybo2030`                         | Yocto machine name                        |
+| `IMAGE`   | `core-image-minimal`               | image recipe                              |
+| `SDK_DIR` | `$EDF/sdk`                         | where `make sdk` installs the SDK         |
+
+For example: `make EDF=/mnt/data/edf VITIS=/mnt/data/2026.2/Vitis`.
+
+`make` builds the image as follows:
+* `make check` runs first. It stops if the XSA, the EDF workspace or `sdtgen` is missing, or if a program in `utils` (`ls_dump.c`, `ms_dump.c`, `hdmi_tpg.c`, `chscope.c`) differs from its copy in `edf/meta-user`.
+* It copies `edf/meta-user` to `$EDF/sources/meta-user` (step 4). The repository copy is the master; files deleted from it are deleted from the workspace.
+* When the XSA changes, it runs `sdtgen` and `gen-machine-conf` (step 5). It uses `gen-machine-conf --force`, because without it a new XSA can leave the old Linux device tree in place. `--force` also appends another `MACHINE` block to `local.conf`, so the `Makefile` restores `local.conf` from a copy it takes first.
+* It adds the meta-user layer to the build, if it is not already there, and any missing step 6 lines to `local.conf`.
+* It runs `bitbake xilinx-bootbin core-image-minimal` (step 7), and links `zybo2030-sd.wic` in the repository to the `.wic` in the EDF deploy directory.
+
+Each step is redone only when its inputs change: the XSA, or any file in `edf/meta-user`. The record of what has been done is in `.make/`. `make clean` deletes it and the `zybo2030-sd.wic` link, but leaves the EDF build output alone.
+
+`make sdcard` builds the image if needed, writes it to the card with `dd`, and grows the root partition to fill the card (step 8). It needs `sudo`. It refuses if `DEV` is not a whole disk that is removable or on USB. Without `CONFIRM=yes` it only shows the disk's size, model and mount points, so run it once without `CONFIRM` to check that `DEV` is the card.
 
 ### 4. Add the project layer (once)
 
@@ -154,6 +200,7 @@ bitbake-layers add-layer ../sources/meta-user        # first time only
 
 Run `source edf-init-build-env` in every new terminal before using `gen-machine-conf` or `bitbake`. Without it they fail with "No module named 'bb'".
 There is no `-board_dts` for the Zybo. `sdtgen` only includes board files for the ZC702, ZC706 and ZedBoard.
+AMD describes these tools in [Overview of System Device Tree Generator (SDTGen)](https://edf.docs.amd.com/en/latest/shel/overview-of-system-device-tree-generator-sdtgen.html) and [Running gen-machine-conf](https://edf.docs.amd.com/en/latest/shel/running-gen-machine-conf.html).
 
 ### 6. Configure `conf/local.conf` (once)
 
