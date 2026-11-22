@@ -47,13 +47,14 @@ use buses.Buses_package.all;
 entity MpxFA is
     Port ( BUS_O_REG : in  STD_LOGIC_VECTOR (0 to 8);
            DIAG_SW : in  STD_LOGIC;
-			  -- External MPX connections:
+           
+           -- External MPX connections:
            MPX_BUS_OUT_BITS : out  STD_LOGIC_VECTOR (0 to 8);
            MPX_BUS_IN_BITS : in  STD_LOGIC_VECTOR (0 to 8);
            TAGS_OUT : out  MPX_TAGS_OUT;
            TAGS_IN : in  MPX_TAGS_IN;
 			  --
-			  FI : out STD_LOGIC_VECTOR(0 to 8); -- Mpx Bus In to CPU
+           FI : out STD_LOGIC_VECTOR(0 to 8); -- Mpx Bus In to CPU
            FAK : in  STD_LOGIC;
            RECYCLE_RST : in  STD_LOGIC;
            CK_P_BIT : in  STD_LOGIC;
@@ -81,20 +82,20 @@ entity MpxFA is
            OP_OUT_SIGNAL : in  STD_LOGIC;
            OP_OUT_SIG : in  STD_LOGIC;
            SEL_O_FT6 : out  STD_LOGIC;
-			  N1050_SEL_IN : out STD_LOGIC;
-			  n1050_SEL_O : in STD_LOGIC;
-			  P_1050_SEL_IN : out STD_LOGIC;
+           N1050_SEL_IN : out STD_LOGIC;
+           n1050_SEL_O : in STD_LOGIC;
+           P_1050_SEL_IN : out STD_LOGIC;
            P_1050_SEL_OUT : out STD_LOGIC;
-			  N1050_INSTALLED : in STD_LOGIC;
+           N1050_INSTALLED : in STD_LOGIC;
            SUPPR_O : out  STD_LOGIC;
-			  DEBUG : inout DEBUG_BUS;
+           DEBUG : inout DEBUG_BUS;
            METERING_OUT : in  STD_LOGIC;
            CLOCK_OUT : in  STD_LOGIC;
-			  sysclk : in STD_LOGIC;
-			  -- Mpx Indicators
-				OPNL_IN,ADDR_IN,STATUS_IN,SERVICE_IN,
-				SELECT_OUT,ADDR_OUT,COMMAND_OUT,SERVICE_OUT,
-				SUPPRESS_OUT : out std_logic); -- 08A
+           sysclk : in STD_LOGIC;
+           -- Mpx Indicators
+           OPNL_IN,ADDR_IN,STATUS_IN,SERVICE_IN,
+           SELECT_OUT,ADDR_OUT,COMMAND_OUT,SERVICE_OUT,
+           SUPPRESS_OUT : out std_logic); -- 08A
 
 end MpxFA;
 

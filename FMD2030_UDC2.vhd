@@ -62,7 +62,7 @@ port(
 			E_BUS : IN E_SW_BUS_Type;
 			-- External MPX connections:
 			MPX_BUS_O : OUT STD_LOGIC_VECTOR(0 to 8);
-         MPX_BUS_I : IN STD_LOGIC_VECTOR(0 to 8);
+            MPX_BUS_I : IN STD_LOGIC_VECTOR(0 to 8);
 			MPX_TAGS_O : OUT MPX_TAGS_OUT;
 			MPX_TAGS_I : IN MPX_TAGS_IN;
 
@@ -802,18 +802,18 @@ MpxReg1 : entity MpxFOFB port map (
 		FT7 <= sFT7;
 
 MpxChnlCtrls: entity MpxFA port map (	-- 5-08D
-				BUS_O_REG(0 to 7) => sFO,
-				BUS_O_REG(8) => sFO_P,
-			  DIAG_SW => DIAG_SW,
+           BUS_O_REG(0 to 7) => sFO,
+           BUS_O_REG(8) => sFO_P,
+           DIAG_SW => DIAG_SW,
 
-			  -- MPX physical I/O
+           -- MPX physical I/O
            MPX_BUS_OUT_BITS => MPX_BUS_O,
            MPX_BUS_IN_BITS => MPX_BUS_I,
            TAGS_OUT => MPX_TAGS_O,
            TAGS_IN => MPX_TAGS_I,
 			  
            FI => FI,
-			  FAK => FAK,
+           FAK => FAK,
            RECYCLE_RST => RECYCLE_RST,
            CK_P_BIT => SALS.SALS_PK,
            ALU_CHK_LCH => sALU_CHK_LCH,
@@ -826,21 +826,22 @@ MpxChnlCtrls: entity MpxFA port map (	-- 5-08D
            FT3_BIT_MPX_SHARE_REQ => FT3,
            MPX_SHARE_REQ => MPX_SHARE_REQ,
            T1 => sT1,
-			  T2 => sT2,
-			  T3 => sT3,
+           T2 => sT2,
+           T3 => sT3,
            ANY_PRIORITY_LCH => ANY_PRIORITY_LCH,
            CK_SALS_PWR => SALS.SALS_CK,
            SET_BUS_O_CTRL_LCH => SET_BUS_O_CTRL_LCH,
            N1401_MODE => N1401_MODE,
-			  -- 1050 attachment
-			  N1050_INSTALLED => n1050_INSTALLED,
+           
+           -- 1050 attachment
+           N1050_INSTALLED => n1050_INSTALLED,
            N1050_REQ_IN => n1050_REQ_IN,
            N1050_OP_IN => n1050_OP_IN,
            N1050_CE_MODE => n1050_CE_MODE,
-			  N1050_SEL_IN => n1050_SEL_IN,
-			  N1050_SEL_O => n1050_SEL_O,
-			  P_1050_SEL_OUT => P_1050_SEL_OUT,
-			  P_1050_SEL_IN => P_1050_SEL_IN,
+           N1050_SEL_IN => n1050_SEL_IN,
+           N1050_SEL_O => n1050_SEL_O,
+           P_1050_SEL_OUT => P_1050_SEL_OUT,
+           P_1050_SEL_IN => P_1050_SEL_IN,
 			  
            MPX_METERING_IN => MPX_METERING_IN,
            FT7_MPX_CHNL_IN => sFT7,
@@ -856,18 +857,18 @@ MpxChnlCtrls: entity MpxFA port map (	-- 5-08D
 --           OP_OUT => OP_OUT,
            METERING_OUT => METERING_OUT,
            CLOCK_OUT => CLOCK_OUT,
-			  sysclk => sysclk,
-			  DEBUG => DEBUG,
-			  -- Mpx Indicators
-				OPNL_IN => OPNL_IN,
-				ADDR_IN => ADDR_IN,
-				STATUS_IN => STATUS_IN,
-				SERVICE_IN => SERVICE_IN,
-				SELECT_OUT => SELECT_OUT,
-				ADDR_OUT => sADDR_OUT,
-				COMMAND_OUT => COMMAND_OUT,
-				SERVICE_OUT => SERVICE_OUT,
-				SUPPRESS_OUT => SUPPRESS_OUT
-				);
+           sysclk => sysclk,
+           DEBUG => DEBUG,
+           -- Mpx Indicators
+           OPNL_IN => OPNL_IN,
+           ADDR_IN => ADDR_IN,
+           STATUS_IN => STATUS_IN,
+           SERVICE_IN => SERVICE_IN,
+           SELECT_OUT => SELECT_OUT,
+           ADDR_OUT => sADDR_OUT,
+           COMMAND_OUT => COMMAND_OUT,
+           SERVICE_OUT => SERVICE_OUT,
+           SUPPRESS_OUT => SUPPRESS_OUT
+           );
 ADDR_OUT <= sADDR_OUT;				
 end architecture FMD;
