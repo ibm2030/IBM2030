@@ -37,11 +37,11 @@ SD_IMAGE   := $(CURDIR)/zybo2030-sd.wic
 LAYER_FILES := $(shell find $(LAYER) -type f)
 
 # Programs kept in both utils/ and the layer (README step 4)
-SHARED_SOURCES := ls_dump ms_dump hdmi_tpg
+SHARED_SOURCES := ls_dump ms_dump hdmi_tpg chscope
 
 # Lines the build needs in conf/local.conf (README step 6)
 LOCAL_CONF_LINES := \
-	'IMAGE_INSTALL:append = " axibram ls-dump ms-dump hdmi-tpg s360chan s360dev"' \
+	'IMAGE_INSTALL:append = " axibram ls-dump ms-dump hdmi-tpg s360chan s360dev chscope"' \
 	'IMAGE_FSTYPES:append = " wic"' \
 	'ROOT_PARTNUM:pn-u-boot-xlnx-scr = "2"' \
 	'DEFAULT_UBOOT_XLNX_BOOT_SCR:pn-u-boot-xlnx-scr = "xilinx-default-sd.cmd"'

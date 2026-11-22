@@ -286,6 +286,24 @@
             },
             "V8": {
                 "VT": "AC",
+                "BA": "0x40040000",
+                "HA": "0x4005FFFF",
+                "BP": "C_BASEADDR",
+                "HP": "C_HIGHADDR",
+                "MA": "Data",
+                "MX": "/processing_system7_0",
+                "MI": "M_AXI_GP0",
+                "MS": "SEG_SCOPE_reg0",
+                "MV": "xilinx.com:ip:processing_system7:5.5",
+                "SX": "/SCOPE",
+                "SI": "S_AXI",
+                "SS": "reg0",
+                "SV": "xilinx.com:module_ref:channel_scope:1.0",
+                "TM": "both",
+                "TU": "register"
+            },
+            "V9": {
+                "VT": "AC",
                 "BA": "0x43C10000",
                 "HA": "0x43C1FFFF",
                 "BP": "C_S_AXI_CTRL_BASEADDR",
@@ -339,6 +357,11 @@
             },
             {
                 "src": "V8",
+                "trg": "V2",
+                "EH": "2"
+            },
+            {
+                "src": "V9",
                 "trg": "V2",
                 "EH": "2"
             }

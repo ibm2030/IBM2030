@@ -129,7 +129,7 @@ cp -r $REPO/edf/meta-user $EDF/sources/meta-user
 `edf/meta-user` holds:
 * the `axibram` driver
 * the `s360chan` driver for the channel peripherals (`PCH00D`, `PRT00C`, ...)
-* the `ls-dump`, `ms-dump`, `hdmi-tpg` and `s360dev` recipes
+* the `ls-dump`, `ms-dump`, `hdmi-tpg`, `s360dev` and `chscope` recipes
 * the U-Boot and kernel configuration fragments
 * `system-user.dtsi`
 
@@ -161,7 +161,7 @@ Edit `$EDF/build/conf/local.conf` and add these lines at the end. If `gen-machin
 
 ```
 MACHINE = "zybo2030"
-IMAGE_INSTALL:append = " axibram ls-dump ms-dump hdmi-tpg s360chan s360dev"
+IMAGE_INSTALL:append = " axibram ls-dump ms-dump hdmi-tpg s360chan s360dev chscope"
 IMAGE_FSTYPES:append = " wic"
 ROOT_PARTNUM:pn-u-boot-xlnx-scr = "2"
 DEFAULT_UBOOT_XLNX_BOOT_SCR:pn-u-boot-xlnx-scr = "xilinx-default-sd.cmd"
@@ -263,6 +263,25 @@ The state line shows the hardware state machine, the in-tags the device is drivi
 
 A Write is passed to the handler after its data has been received, when the device has already ended the operation. If the handler then reports an error (for example, the output file cannot be written), the Unit Check is presented on the next command, with the sense bytes kept for a following Sense.
 Socket devices (`sockdev`) are not supported.
+
+#### Channel scope
+
+`channel_scope` is a logic analyser for the multiplexor channel. It sits in the channel chain between `ibm2030_0` and the first device, passes every signal straight through, and records Bus Out, Bus In and all the tags in block RAM each time any of them changes, with the time since the previous change.
+Its register map and sample format are described at the top of `IBM2030.srcs/sources_1/new/channel_scope.vhd`.
+
+`chscope` sets the trigger, arms the scope and writes the capture as a VCD file for GTKWave, or as a listing with `-l`:
+
+```
+sudo chscope -T CMD_OUT,BUSO=02 -e -p 90% -o read.vcd capture   # a Read command (02) and what follows
+sudo chscope -T ADR_OUT,BUSO=0C -l capture                      # selection of device 00C, as a listing
+sudo chscope -l -t 5 capture        # whatever happens in the next 5 seconds (Ctrl-C to stop early)
+sudo chscope status                 # registers and the live channel signals
+sudo chscope live                   # the channel signals as they change (polled)
+```
+
+`-T` takes terms separated by commas: a tag name (`CMD_OUT` for 1, `!CMD_OUT` for 0, or `CMD_OUT=1`), `BUSO=<hex>` and `BUSI=<hex>` for the bus bytes, and `BUSO.P`/`BUSI.P` for the parity lines. With no `-T` the scope triggers at once. `-e` triggers on a change to a match instead of any match, and `-p` sets how many entries to keep from the trigger on (the rest of the buffer holds what came before it).
+The buffer holds 4096 changes by default (the `DEPTH` parameter). Bus bytes are shown with IBM bit 0 as the most significant bit, and `!` in a listing marks bad parity.
+`chscope` finds the scope's address from the device tree, or it can be given with `-a`.
 
 For passwordless root login on the console, add the following to `local.conf` and rebuild. Only do this on a trusted network:
 
