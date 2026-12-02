@@ -20,3 +20,6 @@ do_install() {
 	install -d ${D}${bindir}
 	install -m 0755 chscope ${D}${bindir}/chscope
 }
+
+# /dev/chscope, so that chscope runs without root
+RRECOMMENDS:${PN} = "kernel-module-channel-scope"

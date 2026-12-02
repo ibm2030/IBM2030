@@ -178,6 +178,7 @@ cp $REPO/utils/* $EDF/sources/meta-user/recipes-apps/s360-jobs/files/jobs/
 `edf/meta-user` holds:
 * the `axibram` driver
 * the `s360chan` driver for the channel peripherals (`PCH00D`, `PRT00C`, ...)
+* the `channel-scope` driver for the channel scope (`/dev/chscope`)
 * the `ls-dump`, `ms-dump`, `hdmi-tpg`, `s360dev` and `chscope` recipes
 * the `s360-jobs` recipe, which installs everything in `utils` in `/usr/share/s360/jobs` on the board: the sample DOS/360 jobs (source `.jcl`, punched object deck `.pch`, printer listing `.prt`), card reader input (`.in`), scripts (`.sh`, installed executable) and the program sources. These files are kept only in `utils`, so copy them into the recipe as shown above whenever they change.
 * the U-Boot and kernel configuration fragments
@@ -212,7 +213,7 @@ Edit `$EDF/build/conf/local.conf` and add these lines at the end. If `gen-machin
 
 ```
 MACHINE = "zybo2030"
-IMAGE_INSTALL:append = " axibram ls-dump ms-dump hdmi-tpg s360chan s360dev chscope s360-jobs"
+IMAGE_INSTALL:append = " axibram ls-dump ms-dump hdmi-tpg s360chan s360dev chscope channel-scope s360-jobs"
 IMAGE_FSTYPES:append = " wic"
 ROOT_PARTNUM:pn-u-boot-xlnx-scr = "2"
 DEFAULT_UBOOT_XLNX_BOOT_SCR:pn-u-boot-xlnx-scr = "xilinx-default-sd.cmd"
@@ -262,7 +263,8 @@ If the card or USB card reader gives I/O or "medium" errors, try a different rea
 3. Power on and log in as `amd-edf` with an empty password. The password has expired, so you must set a new one at the first login. `root` is locked.
 4. Check that `/dev/axi1` (main storage) and `/dev/axi2` (local storage) exist and that `dmesg | grep axibram` shows the driver loaded.
 
-`amd-edf` can use `sudo` with its new password. `/dev/axi1` and `/dev/axi2` are normally root-only, so run the tools as `sudo ms_dump ...` and `sudo ls_dump ...`.
+`amd-edf` can use `sudo` with its new password.
+`/dev/axi1`, `/dev/axi2`, `/dev/chscope` and the channel devices (`/dev/rdr00c`, `/dev/pch00d`, `/dev/prt00e`, ...) are mode 0666, so `ms_dump`, `ls_dump`, `chscope` and `s360dev` run as `amd-edf` without `sudo`. Each driver sets the mode, and installs a udev rule (`/usr/lib/udev/rules.d/60-<driver>.rules`), because udev would otherwise reset the nodes to root-only. `hdmi_tpg` still uses `/dev/mem`, so it needs `sudo`.
 
 #### HDMI test pattern
 
@@ -292,9 +294,9 @@ The driver's interface is described in `edf/meta-user/recipes-modules/s360chan/f
 It takes the device, the device type and the handler's arguments, as in a Hercules device statement:
 
 ```
-sudo s360dev /dev/pch00d 2540P /home/amd-edf/punch.txt ascii    # card punch to an ASCII file
-sudo s360dev /dev/prt00c 1403 /home/amd-edf/print.txt crlf      # printer
-sudo s360dev /dev/rdr012 2540R /home/amd-edf/deck.txt ascii eof # card reader (a block named RDR012)
+s360dev /dev/pch00d 2540P /home/amd-edf/punch.txt ascii         # card punch to an ASCII file
+s360dev /dev/prt00c 1403 /home/amd-edf/print.txt crlf           # printer
+s360dev /dev/rdr012 2540R /home/amd-edf/deck.txt ascii eof      # card reader (a block named RDR012)
 ```
 
 Device types: `1442`, `2501`, `2540R`, `3505` (reader), `2540P`, `3525` (punch), `1403`, `3211` (printer).
@@ -323,16 +325,16 @@ Its register map and sample format are described at the top of `IBM2030.srcs/sou
 `chscope` sets the trigger, arms the scope and writes the capture as a VCD file for GTKWave, or as a listing with `-l`:
 
 ```
-sudo chscope -T CMD_OUT,BUSO=02 -e -p 90% -o read.vcd capture   # a Read command (02) and what follows
-sudo chscope -T ADR_OUT,BUSO=0C -l capture                      # selection of device 00C, as a listing
-sudo chscope -l -t 5 capture        # whatever happens in the next 5 seconds (Ctrl-C to stop early)
-sudo chscope status                 # registers and the live channel signals
-sudo chscope live                   # the channel signals as they change (polled)
+chscope -T CMD_OUT,BUSO=02 -e -p 90% -o read.vcd capture        # a Read command (02) and what follows
+chscope -T ADR_OUT,BUSO=0C -l capture                           # selection of device 00C, as a listing
+chscope -l -t 5 capture             # whatever happens in the next 5 seconds (Ctrl-C to stop early)
+chscope status                      # registers and the live channel signals
+chscope live                        # the channel signals as they change (polled)
 ```
 
 `-T` takes terms separated by commas: a tag name (`CMD_OUT` for 1, `!CMD_OUT` for 0, or `CMD_OUT=1`), `BUSO=<hex>` and `BUSI=<hex>` for the bus bytes, and `BUSO.P`/`BUSI.P` for the parity lines. With no `-T` the scope triggers at once. `-e` triggers on a change to a match instead of any match, and `-p` sets how many entries to keep from the trigger on (the rest of the buffer holds what came before it).
 The buffer holds 4096 changes by default (the `DEPTH` parameter). Bus bytes are shown with IBM bit 0 as the most significant bit, and `!` in a listing marks bad parity.
-`chscope` finds the scope's address from the device tree, or it can be given with `-a`.
+`chscope` maps the scope through `/dev/chscope`, from the `channel-scope` driver. Without the driver, or with `-a <address>`, it uses `/dev/mem` instead, which needs `sudo`; the address then comes from the device tree, or from `-a`.
 
 For passwordless root login on the console, add the following to `local.conf` and rebuild. Only do this on a trusted network:
 

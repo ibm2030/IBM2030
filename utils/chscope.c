@@ -7,9 +7,11 @@
  * channel chain between ibm2030_0 and the first device and records Bus Out,
  * Bus In and all the tags in block RAM each time any of them changes. This
  * program sets the trigger, arms it, waits for the capture and writes it out
- * as a VCD file (for GTKWave) or as a listing. It uses /dev/mem, so run it as
- * root. The scope's address comes from the device tree (a node named
- * channel-scope@<address> under /amba_pl), or from -a.
+ * as a VCD file (for GTKWave) or as a listing. It maps the scope through
+ * /dev/chscope (the channel_scope driver, mode 0666), so any user can run it.
+ * With -a, or without the driver, it uses /dev/mem instead, which needs root;
+ * the address then comes from -a or from the device tree (a node named
+ * channel-scope@<address> under /amba_pl).
  *
  * Usage:
  *   chscope [options] capture   arm, wait for the capture, write it out
@@ -21,7 +23,7 @@
  *   chscope live                show the channel signals as they change
  *
  * Options:
- *   -a <address>   scope base address (default: from the device tree)
+ *   -a <address>   scope base address, through /dev/mem (default: /dev/chscope)
  *   -T <trigger>   trigger condition, terms separated by commas:
  *                    ADR_OUT=1 CMD_OUT=0 ... (any tag, see -h), or just
  *                    CMD_OUT for =1 and !CMD_OUT for =0
@@ -56,6 +58,7 @@
 #include <unistd.h>
 
 #define SCOPE_SPAN	0x20000UL
+#define SCOPE_DEV	"/dev/chscope"
 #define SCOPE_DT_DIR	"/proc/device-tree/amba_pl"
 #define DT_PREFIX	"channel-scope@"
 
@@ -174,31 +177,50 @@ static unsigned long dt_base(void)
 	return base;
 }
 
+/*
+ * Map the scope: through /dev/chscope, or, with -a (base != 0) or without the
+ * driver, through /dev/mem at base (default: from the device tree)
+ */
 static void map_scope(unsigned long base)
 {
 	int fd;
 	void *p;
 	uint32_t config;
+	char where[64];
 
 	if (base == 0) {
+		fd = open(SCOPE_DEV, O_RDWR);
+		if (fd >= 0) {
+			p = mmap(NULL, SCOPE_SPAN, PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
+			if (p == MAP_FAILED)
+				die("cannot map " SCOPE_DEV ": %s", strerror(errno));
+			close(fd);
+			snprintf(where, sizeof(where), "%s", SCOPE_DEV);
+			goto check;
+		}
+		if (errno != ENOENT && errno != ENXIO && errno != ENODEV)
+			die("cannot open " SCOPE_DEV ": %s", strerror(errno));
 		base = dt_base();
 		if (base == 0)
-			die("no %s node in the device tree; give the address with -a",
+			die("no " SCOPE_DEV " and no %s node in the device tree; give the address with -a",
 			    SCOPE_DT_DIR "/" DT_PREFIX "*");
 	}
 	fd = open("/dev/mem", O_RDWR | O_SYNC);
 	if (fd < 0)
-		die("cannot open /dev/mem: %s (run as root)", strerror(errno));
+		die("cannot open /dev/mem: %s (run as root, or load the channel_scope driver"
+		    " and leave out -a)", strerror(errno));
 	p = mmap(NULL, SCOPE_SPAN, PROT_READ | PROT_WRITE, MAP_SHARED, fd, base);
 	if (p == MAP_FAILED)
 		die("cannot map the scope: %s", strerror(errno));
 	close(fd);
+	snprintf(where, sizeof(where), "%#lx", base);
+check:
 	regs = p;
 	config = rd(R_CONFIG);
 	if ((config >> 24) != 1 || (config & 0xffff) == 0) {
-		char msg[64];
+		char msg[96];
 
-		snprintf(msg, sizeof(msg), "%#lx (CONFIG %08x)", base, config);
+		snprintf(msg, sizeof(msg), "%s (CONFIG %08x)", where, config);
 		die("no channel_scope at %s", msg);
 	}
 }
@@ -536,7 +558,7 @@ static void usage(void)
 
 	fprintf(stderr,
 		"usage: chscope [options] capture|arm|dump|stop|force|status|live\n"
-		"  -a <address>  scope base address (default: from the device tree)\n"
+		"  -a <address>  scope base address, through /dev/mem (default: /dev/chscope)\n"
 		"  -T <trigger>  e.g. CMD_OUT,BUSO=02 or ADR_OUT=1,BUSO=0C,!SEL_OUT\n"
 		"                (no -T: trigger at once)\n"
 		"  -e            trigger on a change to a match (edge)\n"

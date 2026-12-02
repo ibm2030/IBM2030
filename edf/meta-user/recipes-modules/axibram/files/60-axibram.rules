@@ -1,0 +1,5 @@
+# /dev/axi1 and /dev/axi2 (main and local storage), from axibram.
+# Read and write for every user, so that the IBM 2030 programs run without
+# sudo. The driver asks for mode 0666 itself, but udev resets a node that has
+# no MODE rule to 0600.
+SUBSYSTEM=="misc", DRIVERS=="axibram", MODE="0666"

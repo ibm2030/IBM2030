@@ -511,7 +511,7 @@ static int s360_probe(struct platform_device *pdev)
 	s->misc.name = s->devname;
 	s->misc.fops = &s360_fops;
 	s->misc.parent = dev;
-	s->misc.mode = 0664;	/* anyone may read the status; root drives it */
+	s->misc.mode = 0666;	/* any user may drive it (one writer at a time) */
 
 	platform_set_drvdata(pdev, s);
 	ret = misc_register(&s->misc);

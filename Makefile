@@ -47,7 +47,7 @@ JOBS_DIR   := $(EDF_LAYER)/recipes-apps/s360-jobs/files/jobs
 
 # Lines the build needs in conf/local.conf (README step 6)
 LOCAL_CONF_LINES := \
-	'IMAGE_INSTALL:append = " axibram ls-dump ms-dump hdmi-tpg s360chan s360dev chscope s360-jobs"' \
+	'IMAGE_INSTALL:append = " axibram ls-dump ms-dump hdmi-tpg s360chan s360dev chscope channel-scope s360-jobs"' \
 	'IMAGE_FSTYPES:append = " wic"' \
 	'ROOT_PARTNUM:pn-u-boot-xlnx-scr = "2"' \
 	'DEFAULT_UBOOT_XLNX_BOOT_SCR:pn-u-boot-xlnx-scr = "xilinx-default-sd.cmd"'

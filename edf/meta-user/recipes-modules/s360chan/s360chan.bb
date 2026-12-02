@@ -26,3 +26,11 @@ do_install:append() {
 	install -m 0644 ${S}/s360chan.h ${D}${includedir}/s360chan.h
 }
 FILES:${PN}-dev += "${includedir}/s360chan.h"
+
+# Mode 0666 for the device nodes (udev would otherwise make them root-only)
+SRC_URI += "file://60-s360chan.rules"
+do_install:append() {
+	install -d ${D}${nonarch_base_libdir}/udev/rules.d
+	install -m 0644 ${S}/60-s360chan.rules ${D}${nonarch_base_libdir}/udev/rules.d/
+}
+FILES:${PN} += "${nonarch_base_libdir}/udev/rules.d/60-s360chan.rules"
