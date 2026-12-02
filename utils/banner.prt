@@ -1,0 +1,1150 @@
+
+// JOB BANNER                                                           00.38.09
+// DLBL IJSYS01,'DOS.WORKFILE.001',0,SD
+// EXTENT SYS001,WRK14A,1,1,600,300
+// DLBL IJSYS02,'DOS.WORKFILE.002',0,SD
+// EXTENT SYS002,WRK14A,1,1,900,300
+// DLBL IJSYS03,'DOS.WORKFILE.003',0,SD
+// EXTENT SYS003,WRK14A,1,1,1200,300
+// DLBL IJSYSLN,'DOS.WORKFILE.LNK',0,SD
+// EXTENT SYSLNK,WRK14A,1,1,1500,300
+// DLBL IJSYSSL,'DOS.SYSRES.FILE.VOLUME.2',,SD
+// EXTENT SYSSLB,RES11B,1,1,330,1650
+// ASSGN SYS001,X'192'
+// ASSGN SYS002,X'192'
+// ASSGN SYS003,X'192'
+// ASSGN SYSLNK,X'192'
+// ASSGN SYSSLB,X'131'
+// OPTION LINK,DECK,NOXREF,LIST
+// EXEC ASSEMBLY
+
+                                              EXTERNAL SYMBOL DICTIONARY                                     PAGE    1
+ SYMBOL  TYPE ID  ADDR  LENGTH LD ID
+
+
+          PC  01 000000 002B0A
+       BANNER PROGRAM                                                                                          PAGE    1
+
+
+  LOC  OBJECT CODE    ADDR1 ADDR2  STMT   SOURCE STATEMENT                                          DOS CL3-10 03/29/88
+
+                                      2          PRINT OFF
+000000                               23          USING *,0
+000000 80000000                      24 INITPSW  DC    X'80000000'
+000004 00000100                      25          DC    A(BANNER)
+000008                               26 CCW1     DS    D
+000010                               27 CCW2     DS    D
+000018                               28 EXTOPSW  DS    D
+000020                               29 SVCOPSW  DS    D
+000028                               30 PRGOPSW  DS    D
+000030                               31 MCOPSW   DS    D
+000038                               32 IOOPSW   DS    D
+000040                               33 CSW      DS    D
+000048                               34 CAW      DS    D
+000050                               35 TIMER    DS    D
+000058 0002000000000004              36 EXTPSW   DC    X'0002000000000004'
+000060 0002000000000008              37 SVCPSW   DC    X'0002000000000008'
+000068 000200000000000C              38 PRGPSW   DC    X'000200000000000C'
+000070 0002000000000010              39 MCPSW    DC    X'0002000000000010'
+000078 00000000                      40 IOPSW    DC    X'00000000'
+00007C 000001FA                      41          DC    A(IOINT)
+                                     42 * Start
+000100                               43          ORG   *+128
+000100 05F0                          44 BANNER   BALR  15,0
+000102                               45          USING *,15
+                                     46 * Blank out input buffers
+000102 9240 F10C      0020E          47 AGAIN    MVI   TEXT1,X'40'
+000106 D24E F10D F10C 0020F 0020E    48          MVC   TEXT1+1(L'TEXT1*4-1),TEXT1
+                                     49 * Read in 4 lines of text
+00010C 4110 F166            00268    50          LA    R1,PROMPT
+000110 5010 0048            00048    51          ST    R1,CAW
+000114 4110 F022            00124    52          LA    R1,PRINT
+000118 5010 F21A            0031C    53          ST    R1,CONTPSW+4
+00011C 9C00 000C      0000C          54          SIO   READR
+000120 8200 F21E      00320          55 WAIT     LPSW  WAITPSW
+                                     56 * Generate text buffers for each input line and print them
+000124 4110 F1B6            002B8    57 PRINT    LA    R1,WRITE         * First output line will have header
+000128 5010 0048            00048    58          ST    R1,CAW
+00012C 4140 F10C            0020E    59          LA    R4,TEXT1         * R4 points to our text string
+000130 5860 F5EE            006F0    60          L     R6,=F'4'         * R6 is text line count
+000134 1B22                          61 MORTXT   SR    R2,R2            * Scan line 0
+000136 4150 F22A            0032C    62          LA    R5,LINE1         * Start at first line
+00013A 58C0 F5F2            006F4    63          L     R12,=F'8'        * Do 8 scan lines
+00013E 1B33                          64 NEXTLN   SR    R3,R3            * Character 0
+000140 58D0 F15E            00260    65          L     R13,TEXTLEN      * R13 is character counter
+000144 45E0 F0BA            001BC    66 NEXTCH   BAL   R14,GENLINE      * Generate one character-line of output
+000148 46D0 F042            00144    67          BCT   R13,NEXTCH       * On to next character
+00014C 4122 0001            00001    68          LA    R2,1(R2)         * Bump scan line
+000150 46C0 F03C            0013E    69          BCT   R12,NEXTLN       * On to next scan line
+                                     70 * Work out how long each line is
+000154 1B22                          71          SR    R2,R2            * Start with first line
+000156 58C0 F5F2            006F4    72          L     R12,=F'8'        * Line counter
+       BANNER PROGRAM                                                                                          PAGE    2
+
+
+  LOC  OBJECT CODE    ADDR1 ADDR2  STMT   SOURCE STATEMENT                                          DOS CL3-10 03/29/88
+
+00015A 4130 F22A            0032C    73          LA    R3,LINE1         * Base pointer
+00015E 1852                          74 NEXTLEN  LR    R5,R2            * Get line number 0-7
+000160 4C50 F606            00708    75          MH    R5,=H'120'       * Multiply by length of each line
+000164 5A50 F5F6            006F8    76          A     R5,=F'119'       * Point to last character in line
+000168 58D0 F5FA            006FC    77          L     R13,=F'120'      * Count of non-blank characters
+00016C 1B88                          78 NEXTLCH  SR    R8,R8
+00016E 4383 5000            00000    79          IC    R8,0(R3,R5)      * Get character
+000172 5980 F226            00328    80          C     R8,SPACE         * Is it blank?
+000176 4770 F084            00186    81          BNE   FOUNDNB          * No, stop counting
+00017A 5B50 F5FE            00700    82          S     R5,=F'1'         * To preceding character
+00017E 46D0 F06A            0016C    83          BCT   R13,NEXTLCH      * Count down
+000182 58D0 F5FE            00700    84          L     R13,=F'1'        * Can't use zero count
+000186                               85 FOUNDNB  EQU   *
+                                     86 * Now fill in CCW with count in R13
+000186 1852                          87          LR    R5,R2            * Line number 0-7
+000188 8B50 0003            00003    88          SLA   R5,3             * 8 bytes per CCW
+00018C 40D5 F1D4            002D6    89          STH   R13,FIRSTCCW+6(R5) * Store R13 in COUNT field of CCW
+000190 4122 0001            00001    90          LA    R2,1(R2)         * On to next line
+000194 46C0 F05C            0015E    91          BCT   R12,NEXTLEN      * Loop for all 8 lines and CCWs
+                                     92 * Now print all the lines and continue at NXTXT
+000198 4110 F0A6            001A8    93          LA    R1,NXTXT
+00019C 5010 F21A            0031C    94          ST    R1,CONTPSW+4
+0001A0 9C00 000E      0000E          95          SIO   PRINTR
+0001A4 8200 F21E      00320          96          LPSW  WAITPSW
+0001A8 4110 F1CE            002D0    97 NXTXT    LA    R1,FIRSTCCW
+0001AC 5010 0048            00048    98          ST    R1,CAW           * Subsequent lines omit header
+0001B0 5A40 F15E            00260    99          A     R4,TEXTLEN       * Bump onto next input line
+0001B4 4660 F032            00134   100          BCT   R6,MORTXT        * Loop for 4 lines
+0001B8 8200 F21E      00320         101          LPSW  WAITPSW          * Stop
+                                    102 *
+                                    103 * Line generation routine
+                                    104 * Entry:
+                                    105 * R2 is scan line 0-7
+                                    106 * R3 is character position 0-15
+                                    107 * R4 is source buffer
+                                    108 * R5 is destination buffer
+                                    109 * Exit:
+                                    110 * R3 is incremented
+                                    111 * R5 is moved on 6 characters
+0001BC 4110 F608            0070A   112 GENLINE  LA    R1,TABLE
+0001C0 1B88                         113          SR    R8,R8
+0001C2 4384 3000            00000   114          IC    R8,0(R4,R3)     * Get source character into R8
+0001C6 5B80 F226            00328   115          S     R8,SPACE        * Subtract x'40' to get table index
+0001CA 47B0 F0CE            001D0   116          BNL   CHAROK
+0001CE 1B88                         117          SR    R8,R8           * If char was less than 40, force to 00
+0001D0                              118 CHAROK   EQU   *
+                                    119 * Get address of character in bit table into R7
+                                    120 * Address is TABLE+R8*48+R2*6=TABLE+(R8*8+R2)*6
+0001D0 1878                         121          LR    R7,R8
+0001D2 8B70 0003            00003   122          SLA   R7,3            * R8*8
+0001D6 1A72                         123          AR    R7,R2           * R8*8+R2
+       BANNER PROGRAM                                                                                          PAGE    3
+
+
+  LOC  OBJECT CODE    ADDR1 ADDR2  STMT   SOURCE STATEMENT                                          DOS CL3-10 03/29/88
+
+0001D8 8B70 0001            00001   124          SLA   R7,1            * (R8*8+R2)*2
+0001DC 1817                         125          LR    R1,R7
+0001DE 8B70 0001            00001   126          SLA   R7,1            * (R8*8+R2)*4
+0001E2 1A71                         127          AR    R7,R1           * (R8*8+R2)*6
+0001E4 4110 F608            0070A   128          LA    R1,TABLE
+0001E8 1A71                         129          AR    R7,R1
+                                    130 * Copy 6 characters from R7 to R5
+0001EA D205 5000 7000 00000 00000   131          MVC   0(6,R5),0(R7)
+0001F0 4155 0006            00006   132          LA    R5,6(R5)
+0001F4 4133 0001            00001   133          LA    R3,1(R3)
+0001F8 07FE                         134          BR    R14             * Return
+                                    135 *
+                                    136 * I/O Interruption handler
+0001FA 5820 0044            00044   137 IOINT    L     R2,CSW+4
+0001FE 5420 F602            00704   138          N     R2,=X'08000000' * Channel End?
+000202 4740 F108            0020A   139          BC    4,CONT          * Yes, move on
+000206 8200 0038      00038         140          LPSW  IOOPSW          * No, keep waiting
+00020A 8200 F216      00318         141 CONT     LPSW  CONTPSW
+                                    142 * Storage for 4 lines entered by the user
+00020E                              143 TEXT1    DS    CL20
+000222                              144 TEXT2    DS    CL20
+000236                              145 TEXT3    DS    CL20
+00024A                              146 TEXT4    DS    CL20
+00025E 0000
+000260 00000014                     147 TEXTLEN  DC    F'20'           * Length of each TEXT item
+                                    148 *
+                                    149 * PROMPT Reads 4 lines from the RDR then interrupt
+000264 00000000
+000268 0A00020E60000014             150 PROMPT   CCW   X'0A',TEXT1,X'60',L'TEXT1
+000270 0A00022260000014             151          CCW   X'0A',TEXT2,X'60',L'TEXT2
+000278 0A00023660000014             152          CCW   X'0A',TEXT3,X'60',L'TEXT3
+000280 0A00024A20000014             153          CCW   X'0A',TEXT4,X'20',L'TEXT4
+                                    154 * Print the lines and then interrupt
+000288 88A3A3977A6161A6             155 HEADER   DC    C'http://www.ljw.me.uk/ibm360    2026-12-02'
+0002B1 00000000000000
+0002B8 090006EC60000001             156 WRITE    CCW   X'09',BLANK,X'60',L'BLANK
+0002C0 0900028860000029             157          CCW   X'09',HEADER,X'60',L'HEADER
+0002C8 090006EC60000001             158          CCW   X'09',BLANK,X'60',L'BLANK
+0002D0 0900032C60000078             159 FIRSTCCW CCW   X'09',LINE1,X'60',L'LINE1
+0002D8 090003A460000078             160          CCW   X'09',LINE2,X'60',L'LINE2
+0002E0 0900041C60000078             161          CCW   X'09',LINE3,X'60',L'LINE3
+0002E8 0900049460000078             162          CCW   X'09',LINE4,X'60',L'LINE4
+0002F0 0900050C60000078             163          CCW   X'09',LINE5,X'60',L'LINE5
+0002F8 0900058460000078             164          CCW   X'09',LINE6,X'60',L'LINE6
+000300 090005FC60000078             165          CCW   X'09',LINE7,X'60',L'LINE7
+000308 0900067460000078             166          CCW   X'09',LINE8,X'60',L'LINE8
+000310 090006EC20000001             167          CCW   X'09',BLANK,X'20',L'BLANK
+                                    168 *
+000318                              169          DS    0D
+000318 00000000                     170 CONTPSW  DC    X'00000000'
+00031C 00000124                     171          DC    A(PRINT)
+       BANNER PROGRAM                                                                                          PAGE    4
+
+
+  LOC  OBJECT CODE    ADDR1 ADDR2  STMT   SOURCE STATEMENT                                          DOS CL3-10 03/29/88
+
+000320 80020000                     172 WAITPSW  DC    X'80020000'
+000324 00000120                     173          DC    A(WAIT)
+                                    174 *
+000328 00000040                     175 SPACE    DC    X'00000040'
+                                    176 * Lines are exactly 20*6=120 characters long
+00032C                              177 LINE1    DS    CL120
+0003A4                              178 LINE2    DS    CL120
+00041C                              179 LINE3    DS    CL120
+000494                              180 LINE4    DS    CL120
+00050C                              181 LINE5    DS    CL120
+000584                              182 LINE6    DS    CL120
+0005FC                              183 LINE7    DS    CL120
+000674                              184 LINE8    DS    CL120
+0006EC 40                           185 BLANK    DC    C' '
+                                    186 *
+0006F0                              187          LTORG
+0006F0 00000004                     188                =F'4'
+0006F4 00000008                     189                =F'8'
+0006F8 00000077                     190                =F'119'
+0006FC 00000078                     191                =F'120'
+000700 00000001                     192                =F'1'
+000704 08000000                     193                =X'08000000'
+000708 0078                         194                =H'120'
+                                    195 * Character tables
+                                    196 * 6 x 8 matrix (48 characters)
+                                    197 * 40-4F
+00070A 4040404040404040             198 TABLE    DC    48C' '
+00073A 4040404040404040             199          DC    48C' '
+00076A 4040404040404040             200          DC    48C' '
+00079A 4040404040404040             201          DC    48C' '
+0007CA 4040404040404040             202          DC    48C' '
+0007FA 4040404040404040             203          DC    48C' '
+00082A 4040404040404040             204          DC    48C' '
+00085A 4040404040404040             205          DC    48C' '
+00088A 4040404040404040             206          DC    48C' '
+0008BA 4040404040404040             207          DC    48C' '
+0008EA 4040404040404040             208          DC    48C' '
+                                    209 *
+00091A 404040404040                 210          DC    C'      '
+000920 404040404040                 211          DC    C'      '
+000926 404040404040                 212          DC    C'      '
+00092C 404040404040                 213          DC    C'      '
+000932 404040404040                 214          DC    C'      '
+000938 404040404040                 215          DC    C'      '
+00093E 40404B4B4040                 216          DC    C'  ..  '
+000944 40404B4B4040                 217          DC    C'  ..  '
+                                    218 *
+00094A 4040404040404040             219          DC    48C' '
+00097A 4040404040404040             220          DC    48C' '
+                                    221 *
+0009AA 404040404040                 222          DC    C'      '
+       BANNER PROGRAM                                                                                          PAGE    5
+
+
+  LOC  OBJECT CODE    ADDR1 ADDR2  STMT   SOURCE STATEMENT                                          DOS CL3-10 03/29/88
+
+0009B0 40404E404040                 223          DC    C'  +   '
+0009B6 40404E404040                 224          DC    C'  +   '
+0009BC 4E4E4E4E4E40                 225          DC    C'+++++ '
+0009C2 40404E404040                 226          DC    C'  +   '
+0009C8 40404E404040                 227          DC    C'  +   '
+0009CE 404040404040                 228          DC    C'      '
+0009D4 404040404040                 229          DC    C'      '
+                                    230 *
+0009DA 4040404040404040             231          DC    48C' '
+                                    232 * 50-5F
+000A0A 4040404040404040             233          DC    48C' '
+000A3A 4040404040404040             234          DC    48C' '
+000A6A 4040404040404040             235          DC    48C' '
+000A9A 4040404040404040             236          DC    48C' '
+000ACA 4040404040404040             237          DC    48C' '
+000AFA 4040404040404040             238          DC    48C' '
+000B2A 4040404040404040             239          DC    48C' '
+000B5A 4040404040404040             240          DC    48C' '
+000B8A 4040404040404040             241          DC    48C' '
+000BBA 4040404040404040             242          DC    48C' '
+                                    243 *
+000BEA 40405A404040                 244          DC    C'  !   '
+000BF0 40405A404040                 245          DC    C'  !   '
+000BF6 40405A404040                 246          DC    C'  !   '
+000BFC 40405A404040                 247          DC    C'  !   '
+000C02 40405A404040                 248          DC    C'  !   '
+000C08 404040404040                 249          DC    C'      '
+000C0E 40405A404040                 250          DC    C'  !   '
+000C14 404040404040                 251          DC    C'      '
+                                    252 *
+000C1A 4040404040404040             253          DC    48C' '
+                                    254 *
+000C4A 404040404040                 255          DC    C'      '
+000C50 404040404040                 256          DC    C'      '
+000C56 5C4040405C40                 257          DC    C'*   * '
+000C5C 405C405C4040                 258          DC    C' * *  '
+000C62 5C5C5C5C5C40                 259          DC    C'***** '
+000C68 405C405C4040                 260          DC    C' * *  '
+000C6E 5C4040405C40                 261          DC    C'*   * '
+000C74 404040404040                 262          DC    C'      '
+                                    263 *
+000C7A 4040404040404040             264          DC    48C' '
+                                    265 *
+000CAA 404040404040                 266          DC    C'      '
+000CB0 404040404040                 267          DC    C'      '
+000CB6 405E5E404040                 268          DC    C' ;;   '
+000CBC 405E5E404040                 269          DC    C' ;;   '
+000CC2 404040404040                 270          DC    C'      '
+000CC8 405E5E404040                 271          DC    C' ;;   '
+000CCE 405E5E404040                 272          DC    C' ;;   '
+000CD4 405E40404040                 273          DC    C' ;    '
+       BANNER PROGRAM                                                                                          PAGE    6
+
+
+  LOC  OBJECT CODE    ADDR1 ADDR2  STMT   SOURCE STATEMENT                                          DOS CL3-10 03/29/88
+
+                                    274 *
+000CDA 4040404040404040             275          DC    48C' '
+                                    276 * 60-6F
+                                    277 *
+000D0A 404040404040                 278          DC    C'      '
+000D10 404040404040                 279          DC    C'      '
+000D16 404040404040                 280          DC    C'      '
+000D1C 606060604040                 281          DC    C'----  '
+000D22 606060604040                 282          DC    C'----  '
+000D28 404040404040                 283          DC    C'      '
+000D2E 404040404040                 284          DC    C'      '
+000D34 404040404040                 285          DC    C'      '
+                                    286 *
+000D3A 404040404040                 287          DC    C'      '
+000D40 404040404061                 288          DC    C'     /'
+000D46 404040406140                 289          DC    C'    / '
+000D4C 404040614040                 290          DC    C'   /  '
+000D52 404061404040                 291          DC    C'  /   '
+000D58 406140404040                 292          DC    C' /    '
+000D5E 614040404040                 293          DC    C'/     '
+000D64 404040404040                 294          DC    C'      '
+                                    295 *
+000D6A 4040404040404040             296          DC    48C' '
+000D9A 4040404040404040             297          DC    48C' '
+000DCA 4040404040404040             298          DC    48C' '
+000DFA 4040404040404040             299          DC    48C' '
+000E2A 4040404040404040             300          DC    48C' '
+000E5A 4040404040404040             301          DC    48C' '
+000E8A 4040404040404040             302          DC    48C' '
+000EBA 4040404040404040             303          DC    48C' '
+000EEA 4040404040404040             304          DC    48C' '
+                                    305 *
+000F1A 404040404040                 306          DC    C'      '
+000F20 404040404040                 307          DC    C'      '
+000F26 404040404040                 308          DC    C'      '
+000F2C 404040404040                 309          DC    C'      '
+000F32 404040404040                 310          DC    C'      '
+000F38 406B6B404040                 311          DC    C' ,,   '
+000F3E 406B6B404040                 312          DC    C' ,,   '
+000F44 406B40404040                 313          DC    C' ,    '
+                                    314 *
+000F4A 4040404040404040             315          DC    48C' '
+000F7A 4040404040404040             316          DC    48C' '
+000FAA 4040404040404040             317          DC    48C' '
+                                    318 *
+000FDA 406F6F6F4040                 319          DC    C' ???  '
+000FE0 6F4040406F40                 320          DC    C'?   ? '
+000FE6 404040406F40                 321          DC    C'    ? '
+000FEC 4040406F4040                 322          DC    C'   ?  '
+000FF2 40406F404040                 323          DC    C'  ?   '
+000FF8 404040404040                 324          DC    C'      '
+       BANNER PROGRAM                                                                                          PAGE    7
+
+
+  LOC  OBJECT CODE    ADDR1 ADDR2  STMT   SOURCE STATEMENT                                          DOS CL3-10 03/29/88
+
+000FFE 40406F404040                 325          DC    C'  ?   '
+001004 404040404040                 326          DC    C'      '
+                                    327 * 70-7F
+00100A 4040404040404040             328          DC    48C' '
+00103A 4040404040404040             329          DC    48C' '
+00106A 4040404040404040             330          DC    48C' '
+00109A 4040404040404040             331          DC    48C' '
+0010CA 4040404040404040             332          DC    48C' '
+0010FA 4040404040404040             333          DC    48C' '
+00112A 4040404040404040             334          DC    48C' '
+00115A 4040404040404040             335          DC    48C' '
+00118A 4040404040404040             336          DC    48C' '
+0011BA 4040404040404040             337          DC    48C' '
+                                    338 *
+0011EA 404040404040                 339          DC    C'      '
+0011F0 404040404040                 340          DC    C'      '
+0011F6 407A7A404040                 341          DC    C' ::   '
+0011FC 407A7A404040                 342          DC    C' ::   '
+001202 404040404040                 343          DC    C'      '
+001208 407A7A404040                 344          DC    C' ::   '
+00120E 407A7A404040                 345          DC    C' ::   '
+001214 404040404040                 346          DC    C'      '
+                                    347 *
+00121A 407B407B4040                 348          DC    C' # #  '
+001220 407B407B4040                 349          DC    C' # #  '
+001226 7B7B7B7B7B40                 350          DC    C'##### '
+00122C 407B407B4040                 351          DC    C' # #  '
+001232 7B7B7B7B7B40                 352          DC    C'##### '
+001238 407B407B4040                 353          DC    C' # #  '
+00123E 407B407B4040                 354          DC    C' # #  '
+001244 404040404040                 355          DC    C'      '
+                                    356 *
+00124A 407C7C7C4040                 357          DC    C' @@@  '
+001250 7C4040407C40                 358          DC    C'@   @ '
+001256 7C407C7C7C40                 359          DC    C'@ @@@ '
+00125C 7C407C407C40                 360          DC    C'@ @ @ '
+001262 7C407C7C7C40                 361          DC    C'@ @@@ '
+001268 7C4040404040                 362          DC    C'@     '
+00126E 407C7C7C4040                 363          DC    C' @@@  '
+001274 404040404040                 364          DC    C'      '
+                                    365 *
+00127A 4040404040404040             366          DC    48C' '
+0012AA 4040404040404040             367          DC    48C' '
+0012DA 4040404040404040             368          DC    48C' '
+                                    369 * 80-8F
+00130A 4040404040404040             370          DC    48C' '
+                                    371 *
+00133A 404040404040                 372          DC    C'      '
+001340 404040404040                 373          DC    C'      '
+001346 408181814040                 374          DC    C' aaa  '
+00134C 404040408140                 375          DC    C'    a '
+       BANNER PROGRAM                                                                                          PAGE    8
+
+
+  LOC  OBJECT CODE    ADDR1 ADDR2  STMT   SOURCE STATEMENT                                          DOS CL3-10 03/29/88
+
+001352 408181818140                 376          DC    C' aaaa '
+001358 814040408140                 377          DC    C'a   a '
+00135E 408181818140                 378          DC    C' aaaa '
+001364 404040404040                 379          DC    C'      '
+                                    380 *
+00136A 824040404040                 381          DC    C'b     '
+001370 824040404040                 382          DC    C'b     '
+001376 828282824040                 383          DC    C'bbbb  '
+00137C 824040408240                 384          DC    C'b   b '
+001382 824040408240                 385          DC    C'b   b '
+001388 824040408240                 386          DC    C'b   b '
+00138E 828282824040                 387          DC    C'bbbb  '
+001394 404040404040                 388          DC    C'      '
+                                    389 *
+00139A 404040404040                 390          DC    C'      '
+0013A0 404040404040                 391          DC    C'      '
+0013A6 408383834040                 392          DC    C' ccc  '
+0013AC 834040408340                 393          DC    C'c   c '
+0013B2 834040404040                 394          DC    C'c     '
+0013B8 834040404040                 395          DC    C'c     '
+0013BE 408383838340                 396          DC    C' cccc '
+0013C4 404040404040                 397          DC    C'      '
+                                    398 *
+0013CA 404040408440                 399          DC    C'    d '
+0013D0 404040408440                 400          DC    C'    d '
+0013D6 408484848440                 401          DC    C' dddd '
+0013DC 844040408440                 402          DC    C'd   d '
+0013E2 844040408440                 403          DC    C'd   d '
+0013E8 844040408440                 404          DC    C'd   d '
+0013EE 408484848440                 405          DC    C' dddd '
+0013F4 404040404040                 406          DC    C'      '
+                                    407 *
+0013FA 404040404040                 408          DC    C'      '
+001400 404040404040                 409          DC    C'      '
+001406 408585854040                 410          DC    C' eee  '
+00140C 854040408540                 411          DC    C'e   e '
+001412 858585858540                 412          DC    C'eeeee '
+001418 854040404040                 413          DC    C'e     '
+00141E 408585858540                 414          DC    C' eeee '
+001424 404040404040                 415          DC    C'      '
+                                    416 *
+00142A 404086864040                 417          DC    C'  ff  '
+001430 408640404040                 418          DC    C' f    '
+001436 868686404040                 419          DC    C'fff   '
+00143C 408640404040                 420          DC    C' f    '
+001442 408640404040                 421          DC    C' f    '
+001448 408640404040                 422          DC    C' f    '
+00144E 408640404040                 423          DC    C' f    '
+001454 404040404040                 424          DC    C'      '
+                                    425 *
+00145A 404040404040                 426          DC    C'      '
+       BANNER PROGRAM                                                                                          PAGE    9
+
+
+  LOC  OBJECT CODE    ADDR1 ADDR2  STMT   SOURCE STATEMENT                                          DOS CL3-10 03/29/88
+
+001460 404040404040                 427          DC    C'      '
+001466 408787874040                 428          DC    C' ggg  '
+00146C 874040408740                 429          DC    C'g   g '
+001472 874040408740                 430          DC    C'g   g '
+001478 408787878740                 431          DC    C' gggg '
+00147E 404040408740                 432          DC    C'    g '
+001484 878787874040                 433          DC    C'gggg  '
+                                    434 *
+00148A 884040404040                 435          DC    C'h     '
+001490 884040404040                 436          DC    C'h     '
+001496 888888884040                 437          DC    C'hhhh  '
+00149C 884040408840                 438          DC    C'h   h '
+0014A2 884040408840                 439          DC    C'h   h '
+0014A8 884040408840                 440          DC    C'h   h '
+0014AE 884040408840                 441          DC    C'h   h '
+0014B4 404040404040                 442          DC    C'      '
+                                    443 *
+0014BA 404089404040                 444          DC    C'  i   '
+0014C0 404040404040                 445          DC    C'      '
+0014C6 408989404040                 446          DC    C' ii   '
+0014CC 404089404040                 447          DC    C'  i   '
+0014D2 404089404040                 448          DC    C'  i   '
+0014D8 404089404040                 449          DC    C'  i   '
+0014DE 408989894040                 450          DC    C' iii  '
+0014E4 404040404040                 451          DC    C'      '
+                                    452 *
+0014EA 4040404040404040             453          DC    48C' '
+00151A 4040404040404040             454          DC    48C' '
+00154A 4040404040404040             455          DC    48C' '
+00157A 4040404040404040             456          DC    48C' '
+0015AA 4040404040404040             457          DC    48C' '
+0015DA 4040404040404040             458          DC    48C' '
+                                    459 * 90-9F
+00160A 4040404040404040             460          DC    48C' '
+00163A 404040914040                 461          DC    C'   j  '
+001640 404040404040                 462          DC    C'      '
+001646 404091914040                 463          DC    C'  jj  '
+00164C 404040914040                 464          DC    C'   j  '
+001652 404040914040                 465          DC    C'   j  '
+001658 404040914040                 466          DC    C'   j  '
+00165E 914040914040                 467          DC    C'j  j  '
+001664 409191404040                 468          DC    C' jj   '
+                                    469 *
+00166A 924040404040                 470          DC    C'k     '
+001670 924040404040                 471          DC    C'k     '
+001676 924040924040                 472          DC    C'k  k  '
+00167C 924092404040                 473          DC    C'k k   '
+001682 929240404040                 474          DC    C'kk    '
+001688 924092404040                 475          DC    C'k k   '
+00168E 924040924040                 476          DC    C'k  k  '
+001694 404040404040                 477          DC    C'      '
+       BANNER PROGRAM                                                                                          PAGE   10
+
+
+  LOC  OBJECT CODE    ADDR1 ADDR2  STMT   SOURCE STATEMENT                                          DOS CL3-10 03/29/88
+
+                                    478 *
+00169A 409393404040                 479          DC    C' ll   '
+0016A0 404093404040                 480          DC    C'  l   '
+0016A6 404093404040                 481          DC    C'  l   '
+0016AC 404093404040                 482          DC    C'  l   '
+0016B2 404093404040                 483          DC    C'  l   '
+0016B8 404093404040                 484          DC    C'  l   '
+0016BE 409393934040                 485          DC    C' lll  '
+0016C4 404040404040                 486          DC    C'      '
+                                    487 *
+0016CA 404040404040                 488          DC    C'      '
+0016D0 404040404040                 489          DC    C'      '
+0016D6 949494944040                 490          DC    C'mmmm  '
+0016DC 944094409440                 491          DC    C'm m m '
+0016E2 944094409440                 492          DC    C'm m m '
+0016E8 944094409440                 493          DC    C'm m m '
+0016EE 944094409440                 494          DC    C'm m m '
+0016F4 404040404040                 495          DC    C'      '
+                                    496 *
+0016FA 404040404040                 497          DC    C'      '
+001700 404040404040                 498          DC    C'      '
+001706 959595954040                 499          DC    C'nnnn  '
+00170C 954040409540                 500          DC    C'n   n '
+001712 954040409540                 501          DC    C'n   n '
+001718 954040409540                 502          DC    C'n   n '
+00171E 954040409540                 503          DC    C'n   n '
+001724 404040404040                 504          DC    C'      '
+                                    505 *
+00172A 404040404040                 506          DC    C'      '
+001730 404040404040                 507          DC    C'      '
+001736 409696964040                 508          DC    C' ooo  '
+00173C 964040409640                 509          DC    C'o   o '
+001742 964040409640                 510          DC    C'o   o '
+001748 964040409640                 511          DC    C'o   o '
+00174E 409696964040                 512          DC    C' ooo  '
+001754 404040404040                 513          DC    C'      '
+                                    514 *
+00175A 404040404040                 515          DC    C'      '
+001760 404040404040                 516          DC    C'      '
+001766 979797974040                 517          DC    C'pppp  '
+00176C 974040409740                 518          DC    C'p   p '
+001772 974040409740                 519          DC    C'p   p '
+001778 979797974040                 520          DC    C'pppp  '
+00177E 974040404040                 521          DC    C'p     '
+001784 974040404040                 522          DC    C'p     '
+                                    523 *
+00178A 404040404040                 524          DC    C'      '
+001790 404040404040                 525          DC    C'      '
+001796 409898989840                 526          DC    C' qqqq '
+00179C 984040409840                 527          DC    C'q   q '
+0017A2 984040409840                 528          DC    C'q   q '
+       BANNER PROGRAM                                                                                          PAGE   11
+
+
+  LOC  OBJECT CODE    ADDR1 ADDR2  STMT   SOURCE STATEMENT                                          DOS CL3-10 03/29/88
+
+0017A8 409898989840                 529          DC    C' qqqq '
+0017AE 404040409840                 530          DC    C'    q '
+0017B4 404040409840                 531          DC    C'    q '
+                                    532 *
+0017BA 404040404040                 533          DC    C'      '
+0017C0 404040404040                 534          DC    C'      '
+0017C6 994099994040                 535          DC    C'r rr  '
+0017CC 409940409940                 536          DC    C' r  r '
+0017D2 409940404040                 537          DC    C' r    '
+0017D8 409940404040                 538          DC    C' r    '
+0017DE 409940404040                 539          DC    C' r    '
+0017E4 404040404040                 540          DC    C'      '
+                                    541 *
+0017EA 4040404040404040             542          DC    48C' '
+00181A 4040404040404040             543          DC    48C' '
+00184A 4040404040404040             544          DC    48C' '
+00187A 4040404040404040             545          DC    48C' '
+0018AA 4040404040404040             546          DC    48C' '
+0018DA 4040404040404040             547          DC    48C' '
+                                    548 * A0-AF
+00190A 4040404040404040             549          DC    48C' '
+00193A 4040404040404040             550          DC    48C' '
+00196A 404040404040                 551          DC    C'      '
+001970 404040404040                 552          DC    C'      '
+001976 40A2A2A2A240                 553          DC    C' ssss '
+00197C A24040404040                 554          DC    C's     '
+001982 40A2A2A24040                 555          DC    C' sss  '
+001988 40404040A240                 556          DC    C'    s '
+00198E A2A2A2A24040                 557          DC    C'ssss  '
+001994 404040404040                 558          DC    C'      '
+                                    559 *
+00199A 40A340404040                 560          DC    C' t    '
+0019A0 40A340404040                 561          DC    C' t    '
+0019A6 A3A3A3A34040                 562          DC    C'tttt  '
+0019AC 40A340404040                 563          DC    C' t    '
+0019B2 40A340404040                 564          DC    C' t    '
+0019B8 40A340404040                 565          DC    C' t    '
+0019BE 4040A3A34040                 566          DC    C'  tt  '
+0019C4 404040404040                 567          DC    C'      '
+                                    568 *
+0019CA 404040404040                 569          DC    C'      '
+0019D0 404040404040                 570          DC    C'      '
+0019D6 A4404040A440                 571          DC    C'u   u '
+0019DC A4404040A440                 572          DC    C'u   u '
+0019E2 A4404040A440                 573          DC    C'u   u '
+0019E8 A4404040A440                 574          DC    C'u   u '
+0019EE 40A4A4A4A440                 575          DC    C' uuuu '
+0019F4 404040404040                 576          DC    C'      '
+                                    577 *
+0019FA 404040404040                 578          DC    C'      '
+001A00 404040404040                 579          DC    C'      '
+       BANNER PROGRAM                                                                                          PAGE   12
+
+
+  LOC  OBJECT CODE    ADDR1 ADDR2  STMT   SOURCE STATEMENT                                          DOS CL3-10 03/29/88
+
+001A06 A5404040A540                 580          DC    C'v   v '
+001A0C A5404040A540                 581          DC    C'v   v '
+001A12 40A540A54040                 582          DC    C' v v  '
+001A18 40A540A54040                 583          DC    C' v v  '
+001A1E 4040A5404040                 584          DC    C'  v   '
+001A24 404040404040                 585          DC    C'      '
+                                    586 *
+001A2A 404040404040                 587          DC    C'      '
+001A30 404040404040                 588          DC    C'      '
+001A36 A640A640A640                 589          DC    C'w w w '
+001A3C A640A640A640                 590          DC    C'w w w '
+001A42 A640A640A640                 591          DC    C'w w w '
+001A48 A640A640A640                 592          DC    C'w w w '
+001A4E 40A640A64040                 593          DC    C' w w  '
+001A54 404040404040                 594          DC    C'      '
+                                    595 *
+001A5A 404040404040                 596          DC    C'      '
+001A60 404040404040                 597          DC    C'      '
+001A66 A7404040A740                 598          DC    C'x   x '
+001A6C 40A740A74040                 599          DC    C' x x  '
+001A72 4040A7404040                 600          DC    C'  x   '
+001A78 40A740A74040                 601          DC    C' x x  '
+001A7E A7404040A740                 602          DC    C'x   x '
+001A84 404040404040                 603          DC    C'      '
+                                    604 *
+001A8A 404040404040                 605          DC    C'      '
+001A90 404040404040                 606          DC    C'      '
+001A96 A8404040A840                 607          DC    C'y   y '
+001A9C A8404040A840                 608          DC    C'y   y '
+001AA2 A8404040A840                 609          DC    C'y   y '
+001AA8 40A8A8A8A840                 610          DC    C' yyyy '
+001AAE 40404040A840                 611          DC    C'    y '
+001AB4 40A8A8A84040                 612          DC    C' yyy  '
+                                    613 *
+001ABA 404040404040                 614          DC    C'      '
+001AC0 404040404040                 615          DC    C'      '
+001AC6 A9A9A9A9A940                 616          DC    C'zzzzz '
+001ACC 404040A94040                 617          DC    C'   z  '
+001AD2 4040A9404040                 618          DC    C'  z   '
+001AD8 40A940404040                 619          DC    C' z    '
+001ADE A9A9A9A9A940                 620          DC    C'zzzzz '
+001AE4 404040404040                 621          DC    C'      '
+                                    622 *
+001AEA 4040404040404040             623          DC    48C' '
+001B1A 4040404040404040             624          DC    48C' '
+001B4A 4040404040404040             625          DC    48C' '
+001B7A 4040404040404040             626          DC    48C' '
+001BAA 4040404040404040             627          DC    48C' '
+001BDA 4040404040404040             628          DC    48C' '
+                                    629 * B0-BF
+001C0A 4040404040404040             630          DC    48C' '
+       BANNER PROGRAM                                                                                          PAGE   13
+
+
+  LOC  OBJECT CODE    ADDR1 ADDR2  STMT   SOURCE STATEMENT                                          DOS CL3-10 03/29/88
+
+001C3A 4040404040404040             631          DC    48C' '
+001C6A 4040404040404040             632          DC    48C' '
+001C9A 4040404040404040             633          DC    48C' '
+001CCA 4040404040404040             634          DC    48C' '
+001CFA 4040404040404040             635          DC    48C' '
+001D2A 4040404040404040             636          DC    48C' '
+001D5A 4040404040404040             637          DC    48C' '
+001D8A 4040404040404040             638          DC    48C' '
+001DBA 4040404040404040             639          DC    48C' '
+001DEA 4040404040404040             640          DC    48C' '
+001E1A 4040404040404040             641          DC    48C' '
+001E4A 4040404040404040             642          DC    48C' '
+001E7A 4040404040404040             643          DC    48C' '
+001EAA 4040404040404040             644          DC    48C' '
+001EDA 4040404040404040             645          DC    48C' '
+                                    646 * C0-CF
+001F0A 4040404040404040             647          DC    48C' '
+                                    648 *
+001F3A 40C1C1C14040                 649          DC    C' AAA  '
+001F40 C1404040C140                 650          DC    C'A   A '
+001F46 C1404040C140                 651          DC    C'A   A '
+001F4C C1404040C140                 652          DC    C'A   A '
+001F52 C1C1C1C1C140                 653          DC    C'AAAAA '
+001F58 C1404040C140                 654          DC    C'A   A '
+001F5E C1404040C140                 655          DC    C'A   A '
+001F64 404040404040                 656          DC    C'      '
+                                    657 *
+001F6A C2C2C2C24040                 658          DC    C'BBBB  '
+001F70 C2404040C240                 659          DC    C'B   B '
+001F76 C2404040C240                 660          DC    C'B   B '
+001F7C C2C2C2C24040                 661          DC    C'BBBB  '
+001F82 C2404040C240                 662          DC    C'B   B '
+001F88 C2404040C240                 663          DC    C'B   B '
+001F8E C2C2C2C24040                 664          DC    C'BBBB  '
+001F94 404040404040                 665          DC    C'      '
+                                    666 *
+001F9A 40C3C3C34040                 667          DC    C' CCC  '
+001FA0 C3404040C340                 668          DC    C'C   C '
+001FA6 C34040404040                 669          DC    C'C     '
+001FAC C34040404040                 670          DC    C'C     '
+001FB2 C34040404040                 671          DC    C'C     '
+001FB8 C3404040C340                 672          DC    C'C   C '
+001FBE 40C3C3C34040                 673          DC    C' CCC  '
+001FC4 404040404040                 674          DC    C'      '
+                                    675 *
+001FCA C4C4C4404040                 676          DC    C'DDD   '
+001FD0 C44040C44040                 677          DC    C'D  D  '
+001FD6 C4404040C440                 678          DC    C'D   D '
+001FDC C4404040C440                 679          DC    C'D   D '
+001FE2 C4404040C440                 680          DC    C'D   D '
+001FE8 C44040C44040                 681          DC    C'D  D  '
+       BANNER PROGRAM                                                                                          PAGE   14
+
+
+  LOC  OBJECT CODE    ADDR1 ADDR2  STMT   SOURCE STATEMENT                                          DOS CL3-10 03/29/88
+
+001FEE C4C4C4404040                 682          DC    C'DDD   '
+001FF4 404040404040                 683          DC    C'      '
+                                    684 *
+001FFA C5C5C5C5C540                 685          DC    C'EEEEE '
+002000 C54040404040                 686          DC    C'E     '
+002006 C54040404040                 687          DC    C'E     '
+00200C C5C5C5C54040                 688          DC    C'EEEE  '
+002012 C54040404040                 689          DC    C'E     '
+002018 C54040404040                 690          DC    C'E     '
+00201E C5C5C5C5C540                 691          DC    C'EEEEE '
+002024 404040404040                 692          DC    C'      '
+                                    693 *
+00202A C6C6C6C6C640                 694          DC    C'FFFFF '
+002030 C64040404040                 695          DC    C'F     '
+002036 C64040404040                 696          DC    C'F     '
+00203C C6C6C6C64040                 697          DC    C'FFFF  '
+002042 C64040404040                 698          DC    C'F     '
+002048 C64040404040                 699          DC    C'F     '
+00204E C64040404040                 700          DC    C'F     '
+002054 404040404040                 701          DC    C'      '
+                                    702 *
+00205A 40C7C7C74040                 703          DC    C' GGG  '
+002060 C7404040C740                 704          DC    C'G   G '
+002066 C74040404040                 705          DC    C'G     '
+00206C C740C7C7C740                 706          DC    C'G GGG '
+002072 C7404040C740                 707          DC    C'G   G '
+002078 C7404040C740                 708          DC    C'G   G '
+00207E 40C7C7C7C740                 709          DC    C' GGGG '
+002084 404040404040                 710          DC    C'      '
+                                    711 *
+00208A C8404040C840                 712          DC    C'H   H '
+002090 C8404040C840                 713          DC    C'H   H '
+002096 C8404040C840                 714          DC    C'H   H '
+00209C C8C8C8C8C840                 715          DC    C'HHHHH '
+0020A2 C8404040C840                 716          DC    C'H   H '
+0020A8 C8404040C840                 717          DC    C'H   H '
+0020AE C8404040C840                 718          DC    C'H   H '
+0020B4 404040404040                 719          DC    C'      '
+                                    720 *
+0020BA 40C9C9C94040                 721          DC    C' III  '
+0020C0 4040C9404040                 722          DC    C'  I   '
+0020C6 4040C9404040                 723          DC    C'  I   '
+0020CC 4040C9404040                 724          DC    C'  I   '
+0020D2 4040C9404040                 725          DC    C'  I   '
+0020D8 4040C9404040                 726          DC    C'  I   '
+0020DE 40C9C9C94040                 727          DC    C' III  '
+0020E4 404040404040                 728          DC    C'      '
+                                    729 *
+0020EA 4040404040404040             730          DC    48C' '
+00211A 4040404040404040             731          DC    48C' '
+00214A 4040404040404040             732          DC    48C' '
+       BANNER PROGRAM                                                                                          PAGE   15
+
+
+  LOC  OBJECT CODE    ADDR1 ADDR2  STMT   SOURCE STATEMENT                                          DOS CL3-10 03/29/88
+
+00217A 4040404040404040             733          DC    48C' '
+0021AA 4040404040404040             734          DC    48C' '
+0021DA 4040404040404040             735          DC    48C' '
+                                    736 * D0-DF
+00220A 4040404040404040             737          DC    48C' '
+00223A 4040D1D1D140                 738          DC    C'  JJJ '
+002240 404040D14040                 739          DC    C'   J  '
+002246 404040D14040                 740          DC    C'   J  '
+00224C 404040D14040                 741          DC    C'   J  '
+002252 404040D14040                 742          DC    C'   J  '
+002258 D14040D14040                 743          DC    C'J  J  '
+00225E 40D1D1404040                 744          DC    C' JJ   '
+002264 404040404040                 745          DC    C'      '
+                                    746 *
+00226A D2404040D240                 747          DC    C'K   K '
+002270 D24040D24040                 748          DC    C'K  K  '
+002276 D240D2404040                 749          DC    C'K K   '
+00227C D2D240404040                 750          DC    C'KK    '
+002282 D240D2404040                 751          DC    C'K K   '
+002288 D24040D24040                 752          DC    C'K  K  '
+00228E D2404040D240                 753          DC    C'K   K '
+002294 404040404040                 754          DC    C'      '
+                                    755 *
+00229A D34040404040                 756          DC    C'L     '
+0022A0 D34040404040                 757          DC    C'L     '
+0022A6 D34040404040                 758          DC    C'L     '
+0022AC D34040404040                 759          DC    C'L     '
+0022B2 D34040404040                 760          DC    C'L     '
+0022B8 D34040404040                 761          DC    C'L     '
+0022BE D3D3D3D3D340                 762          DC    C'LLLLL '
+0022C4 404040404040                 763          DC    C'      '
+                                    764 *
+0022CA D4404040D440                 765          DC    C'M   M '
+0022D0 D4D440D4D440                 766          DC    C'MM MM '
+0022D6 D440D440D440                 767          DC    C'M M M '
+0022DC D440D440D440                 768          DC    C'M M M '
+0022E2 D4404040D440                 769          DC    C'M   M '
+0022E8 D4404040D440                 770          DC    C'M   M '
+0022EE D4404040D440                 771          DC    C'M   M '
+0022F4 404040404040                 772          DC    C'      '
+                                    773 *
+0022FA D5404040D540                 774          DC    C'N   N '
+002300 D5404040D540                 775          DC    C'N   N '
+002306 D5D54040D540                 776          DC    C'NN  N '
+00230C D540D540D540                 777          DC    C'N N N '
+002312 D54040D5D540                 778          DC    C'N  NN '
+002318 D5404040D540                 779          DC    C'N   N '
+00231E D5404040D540                 780          DC    C'N   N '
+002324 404040404040                 781          DC    C'      '
+                                    782 *
+00232A 40D6D6D64040                 783          DC    C' OOO  '
+       BANNER PROGRAM                                                                                          PAGE   16
+
+
+  LOC  OBJECT CODE    ADDR1 ADDR2  STMT   SOURCE STATEMENT                                          DOS CL3-10 03/29/88
+
+002330 D6404040D640                 784          DC    C'O   O '
+002336 D6404040D640                 785          DC    C'O   O '
+00233C D6404040D640                 786          DC    C'O   O '
+002342 D6404040D640                 787          DC    C'O   O '
+002348 D6404040D640                 788          DC    C'O   O '
+00234E 40D6D6D64040                 789          DC    C' OOO  '
+002354 404040404040                 790          DC    C'      '
+                                    791 *
+00235A D7D7D7D74040                 792          DC    C'PPPP  '
+002360 D7404040D740                 793          DC    C'P   P '
+002366 D7404040D740                 794          DC    C'P   P '
+00236C D7D7D7D74040                 795          DC    C'PPPP  '
+002372 D74040404040                 796          DC    C'P     '
+002378 D74040404040                 797          DC    C'P     '
+00237E D74040404040                 798          DC    C'P     '
+002384 404040404040                 799          DC    C'      '
+                                    800 *
+00238A 40D8D8D84040                 801          DC    C' QQQ  '
+002390 D8404040D840                 802          DC    C'Q   Q '
+002396 D8404040D840                 803          DC    C'Q   Q '
+00239C D8404040D840                 804          DC    C'Q   Q '
+0023A2 D8404040D840                 805          DC    C'Q   Q '
+0023A8 D840D840D840                 806          DC    C'Q Q Q '
+0023AE 40D8D8D84040                 807          DC    C' QQQ  '
+0023B4 40404040D840                 808          DC    C'    Q '
+                                    809 *
+0023BA D9D9D9D94040                 810          DC    C'RRRR  '
+0023C0 D9404040D940                 811          DC    C'R   R '
+0023C6 D9404040D940                 812          DC    C'R   R '
+0023CC D9D9D9D94040                 813          DC    C'RRRR  '
+0023D2 D940D9404040                 814          DC    C'R R   '
+0023D8 D94040D94040                 815          DC    C'R  R  '
+0023DE D9404040D940                 816          DC    C'R   R '
+0023E4 404040404040                 817          DC    C'      '
+                                    818 *
+0023EA 4040404040404040             819          DC    48C' '
+00241A 4040404040404040             820          DC    48C' '
+00244A 4040404040404040             821          DC    48C' '
+00247A 4040404040404040             822          DC    48C' '
+0024AA 4040404040404040             823          DC    48C' '
+0024DA 4040404040404040             824          DC    48C' '
+                                    825 * E0-EF
+00250A 4040404040404040             826          DC    48C' '
+00253A 4040404040404040             827          DC    48C' '
+00256A 40E2E2E24040                 828          DC    C' SSS  '
+002570 E2404040E240                 829          DC    C'S   S '
+002576 E24040404040                 830          DC    C'S     '
+00257C 40E2E2E24040                 831          DC    C' SSS  '
+002582 40404040E240                 832          DC    C'    S '
+002588 E2404040E240                 833          DC    C'S   S '
+00258E 40E2E2E24040                 834          DC    C' SSS  '
+       BANNER PROGRAM                                                                                          PAGE   17
+
+
+  LOC  OBJECT CODE    ADDR1 ADDR2  STMT   SOURCE STATEMENT                                          DOS CL3-10 03/29/88
+
+002594 404040404040                 835          DC    C'      '
+                                    836 *
+00259A E3E3E3E3E340                 837          DC    C'TTTTT '
+0025A0 4040E3404040                 838          DC    C'  T   '
+0025A6 4040E3404040                 839          DC    C'  T   '
+0025AC 4040E3404040                 840          DC    C'  T   '
+0025B2 4040E3404040                 841          DC    C'  T   '
+0025B8 4040E3404040                 842          DC    C'  T   '
+0025BE 4040E3404040                 843          DC    C'  T   '
+0025C4 404040404040                 844          DC    C'      '
+                                    845 *
+0025CA E4404040E440                 846          DC    C'U   U '
+0025D0 E4404040E440                 847          DC    C'U   U '
+0025D6 E4404040E440                 848          DC    C'U   U '
+0025DC E4404040E440                 849          DC    C'U   U '
+0025E2 E4404040E440                 850          DC    C'U   U '
+0025E8 E4404040E440                 851          DC    C'U   U '
+0025EE 40E4E4E44040                 852          DC    C' UUU  '
+0025F4 404040404040                 853          DC    C'      '
+                                    854 *
+0025FA E5404040E540                 855          DC    C'V   V '
+002600 E5404040E540                 856          DC    C'V   V '
+002606 E5404040E540                 857          DC    C'V   V '
+00260C E5404040E540                 858          DC    C'V   V '
+002612 E5404040E540                 859          DC    C'V   V '
+002618 40E540E54040                 860          DC    C' V V  '
+00261E 4040E5404040                 861          DC    C'  V   '
+002624 404040404040                 862          DC    C'      '
+                                    863 *
+00262A E6404040E640                 864          DC    C'W   W '
+002630 E6404040E640                 865          DC    C'W   W '
+002636 E6404040E640                 866          DC    C'W   W '
+00263C E640E640E640                 867          DC    C'W W W '
+002642 E640E640E640                 868          DC    C'W W W '
+002648 E640E640E640                 869          DC    C'W W W '
+00264E 40E640E64040                 870          DC    C' W W  '
+002654 404040404040                 871          DC    C'      '
+                                    872 *
+00265A E7404040E740                 873          DC    C'X   X '
+002660 E7404040E740                 874          DC    C'X   X '
+002666 40E740E74040                 875          DC    C' X X  '
+00266C 4040E7404040                 876          DC    C'  X   '
+002672 40E740E74040                 877          DC    C' X X  '
+002678 E7404040E740                 878          DC    C'X   X '
+00267E E7404040E740                 879          DC    C'X   X '
+002684 404040404040                 880          DC    C'      '
+                                    881 *
+00268A E8404040E840                 882          DC    C'Y   Y '
+002690 E8404040E840                 883          DC    C'Y   Y '
+002696 E8404040E840                 884          DC    C'Y   Y '
+00269C 40E840E84040                 885          DC    C' Y Y  '
+       BANNER PROGRAM                                                                                          PAGE   18
+
+
+  LOC  OBJECT CODE    ADDR1 ADDR2  STMT   SOURCE STATEMENT                                          DOS CL3-10 03/29/88
+
+0026A2 4040E8404040                 886          DC    C'  Y   '
+0026A8 4040E8404040                 887          DC    C'  Y   '
+0026AE 4040E8404040                 888          DC    C'  Y   '
+0026B4 404040404040                 889          DC    C'      '
+                                    890 *
+0026BA E9E9E9E9E940                 891          DC    C'ZZZZZ '
+0026C0 40404040E940                 892          DC    C'    Z '
+0026C6 404040E94040                 893          DC    C'   Z  '
+0026CC 4040E9404040                 894          DC    C'  Z   '
+0026D2 40E940404040                 895          DC    C' Z    '
+0026D8 E94040404040                 896          DC    C'Z     '
+0026DE E9E9E9E9E940                 897          DC    C'ZZZZZ '
+0026E4 404040404040                 898          DC    C'      '
+                                    899 *
+0026EA 4040404040404040             900          DC    48C' '
+00271A 4040404040404040             901          DC    48C' '
+00274A 4040404040404040             902          DC    48C' '
+00277A 4040404040404040             903          DC    48C' '
+0027AA 4040404040404040             904          DC    48C' '
+0027DA 4040404040404040             905          DC    48C' '
+                                    906 * F0-FF
+00280A 4040F0404040                 907          DC    C'  0   '
+002810 40F040F04040                 908          DC    C' 0 0  '
+002816 F0404040F040                 909          DC    C'0   0 '
+00281C F0404040F040                 910          DC    C'0   0 '
+002822 F0404040F040                 911          DC    C'0   0 '
+002828 40F040F04040                 912          DC    C' 0 0  '
+00282E 4040F0404040                 913          DC    C'  0   '
+002834 404040404040                 914          DC    C'      '
+                                    915 *
+00283A 4040F1404040                 916          DC    C'  1   '
+002840 40F1F1404040                 917          DC    C' 11   '
+002846 F140F1404040                 918          DC    C'1 1   '
+00284C 4040F1404040                 919          DC    C'  1   '
+002852 4040F1404040                 920          DC    C'  1   '
+002858 4040F1404040                 921          DC    C'  1   '
+00285E F1F1F1F1F140                 922          DC    C'11111 '
+002864 404040404040                 923          DC    C'      '
+                                    924 *
+00286A 40F2F2F24040                 925          DC    C' 222  '
+002870 F2404040F240                 926          DC    C'2   2 '
+002876 40404040F240                 927          DC    C'    2 '
+00287C 4040F2F24040                 928          DC    C'  22  '
+002882 40F240404040                 929          DC    C' 2    '
+002888 F24040404040                 930          DC    C'2     '
+00288E F2F2F2F2F240                 931          DC    C'22222 '
+002894 404040404040                 932          DC    C'      '
+                                    933 *
+00289A 40F3F3F34040                 934          DC    C' 333  '
+0028A0 F3404040F340                 935          DC    C'3   3 '
+0028A6 40404040F340                 936          DC    C'    3 '
+       BANNER PROGRAM                                                                                          PAGE   19
+
+
+  LOC  OBJECT CODE    ADDR1 ADDR2  STMT   SOURCE STATEMENT                                          DOS CL3-10 03/29/88
+
+0028AC 4040F3F34040                 937          DC    C'  33  '
+0028B2 40404040F340                 938          DC    C'    3 '
+0028B8 F3404040F340                 939          DC    C'3   3 '
+0028BE 40F3F3F34040                 940          DC    C' 333  '
+0028C4 404040404040                 941          DC    C'      '
+                                    942 *
+0028CA 404040F44040                 943          DC    C'   4  '
+0028D0 4040F4F44040                 944          DC    C'  44  '
+0028D6 40F440F44040                 945          DC    C' 4 4  '
+0028DC F44040F44040                 946          DC    C'4  4  '
+0028E2 F4F4F4F4F440                 947          DC    C'44444 '
+0028E8 404040F44040                 948          DC    C'   4  '
+0028EE 404040F44040                 949          DC    C'   4  '
+0028F4 404040404040                 950          DC    C'      '
+                                    951 *
+0028FA F5F5F5F5F540                 952          DC    C'55555 '
+002900 F54040404040                 953          DC    C'5     '
+002906 F5F5F5F54040                 954          DC    C'5555  '
+00290C 40404040F540                 955          DC    C'    5 '
+002912 40404040F540                 956          DC    C'    5 '
+002918 F5404040F540                 957          DC    C'5   5 '
+00291E 40F5F5F54040                 958          DC    C' 555  '
+002924 404040404040                 959          DC    C'      '
+                                    960 *
+00292A 4040F6F64040                 961          DC    C'  66  '
+002930 40F640404040                 962          DC    C' 6    '
+002936 F64040404040                 963          DC    C'6     '
+00293C F6F6F6F64040                 964          DC    C'6666  '
+002942 F6404040F640                 965          DC    C'6   6 '
+002948 F6404040F640                 966          DC    C'6   6 '
+00294E 40F6F6F64040                 967          DC    C' 666  '
+002954 404040404040                 968          DC    C'      '
+                                    969 *
+00295A F7F7F7F7F740                 970          DC    C'77777 '
+002960 40404040F740                 971          DC    C'    7 '
+002966 404040F74040                 972          DC    C'   7  '
+00296C 4040F7404040                 973          DC    C'  7   '
+002972 40F740404040                 974          DC    C' 7    '
+002978 40F740404040                 975          DC    C' 7    '
+00297E 40F740404040                 976          DC    C' 7    '
+002984 404040404040                 977          DC    C'      '
+                                    978 *
+00298A 40F8F8F84040                 979          DC    C' 888  '
+002990 F8404040F840                 980          DC    C'8   8 '
+002996 F8404040F840                 981          DC    C'8   8 '
+00299C 40F8F8F84040                 982          DC    C' 888  '
+0029A2 F8404040F840                 983          DC    C'8   8 '
+0029A8 F8404040F840                 984          DC    C'8   8 '
+0029AE 40F8F8F84040                 985          DC    C' 888  '
+0029B4 404040404040                 986          DC    C'      '
+                                    987 *
+       BANNER PROGRAM                                                                                          PAGE   20
+
+
+  LOC  OBJECT CODE    ADDR1 ADDR2  STMT   SOURCE STATEMENT                                          DOS CL3-10 03/29/88
+
+0029BA 40F9F9F94040                 988          DC    C' 999  '
+0029C0 F9404040F940                 989          DC    C'9   9 '
+0029C6 F9404040F940                 990          DC    C'9   9 '
+0029CC 40F9F9F9F940                 991          DC    C' 9999 '
+0029D2 40404040F940                 992          DC    C'    9 '
+0029D8 404040F94040                 993          DC    C'   9  '
+0029DE 40F9F9404040                 994          DC    C' 99   '
+0029E4 404040404040                 995          DC    C'      '
+                                    996 *
+0029EA 4040404040404040             997          DC    48C' '
+002A1A 4040404040404040             998          DC    48C' '
+002A4A 4040404040404040             999          DC    48C' '
+002A7A 4040404040404040            1000          DC    48C' '
+002AAA 4040404040404040            1001          DC    48C' '
+002ADA 4040404040404040            1002          DC    48C' '
+                                   1003 *
+000100                             1004          END   BANNER
+                                                 RELOCATION DICTIONARY                                          PAGE   1
+
+
+ POS.ID   REL.ID   FLAGS   ADDRESS
+
+   01       01      0C     000004
+   01       01      0C     00007C
+   01       01      08     000269
+   01       01      08     000271
+   01       01      08     000279
+   01       01      08     000281
+   01       01      08     0002B9
+   01       01      08     0002C1
+   01       01      08     0002C9
+   01       01      08     0002D1
+   01       01      08     0002D9
+   01       01      08     0002E1
+   01       01      08     0002E9
+   01       01      08     0002F1
+   01       01      08     0002F9
+   01       01      08     000301
+   01       01      08     000309
+   01       01      08     000311
+   01       01      0C     00031C
+   01       01      0C     000324
+
+
+
+NO STATEMENTS FLAGGED IN THIS ASSEMBLY
+// EXEC LNKEDT
+
+JOB  BANNER    03/29/88   DISK LINKAGE EDITOR DIAGNOSTIC OF INPUT
+
+ACTION TAKEN  MAP
+LIST   ENTRY
+03/29/88   PHASE  XFR-AD  LOCORE  HICORE  DSK-AD   ESD TYPE  LABEL     LOADED  REL-FR
+
+        PHASE***  001900  001800  004309  1A 05 1  CSECT               001800  001800
+EOJ BANNER                                                              00.38.09,DURATION 00.00.00

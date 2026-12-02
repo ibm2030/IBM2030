@@ -1,0 +1,243 @@
+
+// JOB CALCPI                                                           00.18.08
+// DLBL IJSYS01,'DOS.WORKFILE.001',0,SD
+// EXTENT SYS001,WRK14A,1,1,600,300
+// DLBL IJSYS02,'DOS.WORKFILE.002',0,SD
+// EXTENT SYS002,WRK14A,1,1,900,300
+// DLBL IJSYS03,'DOS.WORKFILE.003',0,SD
+// EXTENT SYS003,WRK14A,1,1,1200,300
+// DLBL IJSYSLN,'DOS.WORKFILE.LNK',0,SD
+// EXTENT SYSLNK,WRK14A,1,1,1500,300
+// DLBL IJSYSSL,'DOS.SYSRES.FILE.VOLUME.2',,SD
+// EXTENT SYSSLB,RES11B,1,1,330,1650
+// ASSGN SYS001,X'192'
+// ASSGN SYS002,X'192'
+// ASSGN SYS003,X'192'
+// ASSGN SYSLNK,X'192'
+// ASSGN SYSSLB,X'131'
+// OPTION LINK,DECK,NOXREF,LIST
+// EXEC ASSEMBLY
+
+                                              EXTERNAL SYMBOL DICTIONARY                                     PAGE    1
+ SYMBOL  TYPE ID  ADDR  LENGTH LD ID
+
+
+          PC  01 000000 00DDA4
+       PI TEST PROGRAM                                                                                         PAGE    1
+
+
+  LOC  OBJECT CODE    ADDR1 ADDR2  STMT   SOURCE STATEMENT                                          DOS CL3-10 03/29/88
+
+                                      2          PRINT NOGEN
+000000                                3          START 0
+00000E                                4 PRINTR   EQU   X'00E'
+000000                                5 R0       EQU   0
+000001                                6 R1       EQU   1
+000002                                7 R2       EQU   2
+000003                                8 R3       EQU   3
+000004                                9 R4       EQU   4
+000005                               10 R5       EQU   5
+000006                               11 R6       EQU   6
+000007                               12 R7       EQU   7
+000008                               13 R8       EQU   8
+000009                               14 R9       EQU   9
+00000A                               15 R10      EQU   10
+00000B                               16 R11      EQU   11
+00000C                               17 R12      EQU   12
+00000D                               18 R13      EQU   13
+00000E                               19 R14      EQU   14
+00000F                               20 R15      EQU   15
+000000                               21          USING *,0
+000000 80000000                      22 INITPSW  DC    X'80000000'
+000004 00000130                      23          DC    A(PI)
+000008                               24 CCW1     DS    D
+000010                               25 CCW2     DS    D
+000018                               26 EXTOPSW  DS    D
+000020                               27 SVCOPSW  DS    D
+000028                               28 PRGOPSW  DS    D
+000030                               29 MCOPSW   DS    D
+000038                               30 IOOPSW   DS    D
+000040                               31 CSW      DS    D
+000048                               32 CAW      DS    D
+000050                               33 TIMER    DS    D
+000058 0002000000000004              34 EXTPSW   DC    X'0002000000000004'
+000060 0002000000000008              35 SVCPSW   DC    X'0002000000000008'
+000068 000200000000000C              36 PRGPSW   DC    X'000200000000000C'
+000070 0002000000000010              37 MCPSW    DC    X'0002000000000010'
+000078 00000000                      38 IOPSW    DC    X'00000000'
+00007C 00000206                      39          DC    A(IOINT)
+000080                               40          DS    6D
+0000B0                               41          DS    128C
+                                     42 * Start
+000130 05B0                          43 PI       BALR  11,0
+000132                               44          USING *,11
+000132 9240 B10A      0023C          45          MVI   LINE,X'40'
+000136 D24E B10B B10A 0023D 0023C    46          MVC   LINE+1(79),LINE
+                                     47 * R11 = 102
+                                     48 * e = 0 (e in R8)
+00013C 1788                          49          XR    R8,R8
+                                     50 * c = 2800 (c in R10)
+00013E 58A0 B0EE            00220    51          L     R10,LENGTH
+                                     52 * fill f with a/5 = 2000
+       PI TEST PROGRAM                                                                                         PAGE    2
+
+
+  LOC  OBJECT CODE    ADDR1 ADDR2  STMT   SOURCE STATEMENT                                          DOS CL3-10 03/29/88
+
+000142 4110 B1AE            002E0    53          LA    R1,F
+000146 1722                          54          XR    R2,R2
+000148 5830 B0EA            0021C    55          L     R3,A
+00014C 5D20 B19E            002D0    56          D     R2,=F'5'
+000150 182A                          57          LR    R2,R10
+000152 5031 0000            00000    58 FILL     ST    R3,0(R1)
+000156 4111 0004            00004    59          LA    R1,4(R1)
+00015A 4620 B020            00152    60          BCT   R2,FILL
+                                     61 * while c!=0
+00015E 16AA                          62 WHILEC   OR    R10,R10
+000160 4780 B0CC            001FE    63          BC    8,ENDWC
+                                     64 * g = c*2 (g in R9)
+000164 419A A000            00000    65          LA    R9,0(R10,R10)
+                                     66 * d = 0 (d in R7)
+000168 1777                          67          XR    R7,R7
+                                     68 * b = c (b in R6)
+00016A 186A                          69          LR    R6,R10
+                                     70 * while (b>1)
+00016C 5960 B1A2            002D4    71 WHILEB   C     R6,=F'1'
+000170 47C0 B076            001A8    72          BC    12,ENDWB
+                                     73 * d += f[b]*a
+000174 4126 6000            00000    74          LA    R2,0(R6,R6)
+000178 1A22                          75          AR    R2,R2        * R2 = b*4
+00017A 5852 B1AE            002E0    76          L     R5,F(R2)
+00017E 5C40 B0EA            0021C    77          M     R4,A
+000182 1A75                          78          AR    R7,R5
+                                     79 * f[b] = d%(g-1)
+000184 1839                          80          LR    R3,R9
+000186 5B30 B1A2            002D4    81          S     R3,=F'1'
+00018A 1744                          82          XR    R4,R4
+00018C 1857                          83          LR    R5,R7
+00018E 1D43                          84          DR    R4,R3
+000190 5042 B1AE            002E0    85          ST    R4,F(R2)
+                                     86 * d /= (g-1)
+000194 1875                          87          LR    R7,R5
+                                     88 * g = g-2
+000196 5B90 B1A6            002D8    89          S     R9,=F'2'
+                                     90 * d*=b
+00019A 1837                          91          LR    R3,R7
+00019C 1C26                          92          MR    R2,R6
+00019E 1873                          93          LR    R7,R3
+                                     94 * end while (b>1)
+0001A0 5B60 B1A2            002D4    95          S     R6,=F'1'
+0001A4 47F0 B03A            0016C    96          B     WHILEB
+                                     97 * c -= 14
+0001A8 5BA0 B0F2            00224    98 ENDWB    S     R10,INCR
+                                     99 * printf ("%.4d",e+d/a)
+0001AC 1837                         100          LR    R3,R7
+0001AE 1722                         101          XR    R2,R2
+0001B0 5D20 B0EA            0021C   102          D     R2,A
+0001B4 1A38                         103          AR    R3,R8
+       PI TEST PROGRAM                                                                                         PAGE    3
+
+
+  LOC  OBJECT CODE    ADDR1 ADDR2  STMT   SOURCE STATEMENT                                          DOS CL3-10 03/29/88
+
+0001B6 1882                         104          LR    R8,R2     * e = d%a
+0001B8 4E30 B0FE            00230   105          CVD   R3,PDIGITS
+0001BC F337 B106 B0FE 00238 00230   106          UNPK  DIGITS,PDIGITS
+0001C2 D300 B109 B108 0023B 0023A   107          MVZ   DIGITS+3(1),DIGITS+2
+0001C8 5810 B0F6            00228   108          L     R1,LP
+0001CC D203 1000 B106 00000 00238   109          MVC   0(4,R1),DIGITS
+0001D2 4111 0004            00004   110          LA    R1,4(R1)
+0001D6 5010 B0F6            00228   111          ST    R1,LP
+0001DA 5910 B0FA            0022C   112          C     R1,LP2
+0001DE 4760 B0C8            001FA   113          BC    6,PI2
+0001E2 4110 B10A            0023C   114          LA    R1,LINE
+0001E6 5010 B0F6            00228   115          ST    R1,LP
+                                    116 * Following 4 lines for real I/O
+0001EA 4110 B16E            002A0   117          LA    R1,WRITEL
+0001EE 5010 0048            00048   118          ST    R1,CAW
+0001F2 9C00 000E      0000E         119          SIO   PRINTR
+0001F6 8200 B17E      002B0         120          LPSW  WAITPSW
+                                    121 * Following 2 lines for DOS
+                                    122 *         EXCP  PRINTL
+                                    123 *         WAIT  PRINTL
+                                    124 * end while c!=0
+0001FA 47F0 B02C            0015E   125 PI2      B     WHILEC
+                                    126 *
+                                    127 * ENDWC     EOJ
+0001FE 8200 B186      002B8         128 ENDWC    LPSW  STOPPSW
+000202 47F0 0130            00130   129          BC    15,PI
+                                    130 *
+                                    131 * Interrupt handler
+000206 5820 0044            00044   132 IOINT    L     R2,CSW+4
+                                    133 * Check for Channel end
+00020A 5420 B1AA            002DC   134          N     R2,=X'08000000'
+00020E 4740 B0E4            00216   135          BC    4,CONT
+                                    136 * Keep waiting
+000212 8200 B17E      002B0         137 WAIT     LPSW  WAITPSW
+                                    138 * Return and continue
+000216 8200 B176      002A8         139 CONT     LPSW  CALCPSW
+                                    140 *
+00021A 0000
+00021C 00002710                     141 A        DC    F'10000'
+                                    142 * B        DC    F'0'
+                                    143 * C        DC    F'2800'
+                                    144 * D        DC    F'0'
+                                    145 * E        DC    F'0'
+                                    146 * G        DC    F'0'
+000220 000036B0                     147 LENGTH   DC    F'14000' * 14000 / 14 * 4 = 4000 digits
+000224 0000000E                     148 INCR     DC    F'14'
+000228 0000023C                     149 LP       DC    AL4(LINE)
+00022C 000002A0                     150 LP2      DC    AL4(LINE+L'LINE)
+000230                              151 PDIGITS  DS    D
+000238                              152 DIGITS   DS    CL4
+00023C                              153 LINE     DS    CL100
+       PI TEST PROGRAM                                                                                         PAGE    4
+
+
+  LOC  OBJECT CODE    ADDR1 ADDR2  STMT   SOURCE STATEMENT                                          DOS CL3-10 03/29/88
+
+0002A0 0900023C20000064             154 WRITEL   CCW   X'09',LINE,X'20',L'LINE
+0002A8                              155          DS    0D
+0002A8 00000000                     156 CALCPSW  DC    X'00000000'
+0002AC 000001FA                     157          DC    A(PI2)
+0002B0 80020000                     158 WAITPSW  DC    X'80020000'
+0002B4 00000212                     159          DC    A(WAIT)
+0002B8 00020000                     160 STOPPSW  DC    X'00020000'
+0002BC 000001FE                     161          DC    A(ENDWC)
+                                    162 PRINTL   CCB   SYSLST,WRITEL
+0002D0                              173          LTORG
+0002D0 00000005                     174                =F'5'
+0002D4 00000001                     175                =F'1'
+0002D8 00000002                     176                =F'2'
+0002DC 08000000                     177                =X'08000000'
+0002E0                              178 F        DS    14001F
+                                    179 *
+000130                              180          END   PI
+                                                 RELOCATION DICTIONARY                                          PAGE   1
+
+
+ POS.ID   REL.ID   FLAGS   ADDRESS
+
+   01       01      0C     000004
+   01       01      0C     00007C
+   01       01      0C     000228
+   01       01      0C     00022C
+   01       01      08     0002A1
+   01       01      0C     0002AC
+   01       01      0C     0002B4
+   01       01      0C     0002BC
+   01       01      08     0002C9
+
+
+
+NO STATEMENTS FLAGGED IN THIS ASSEMBLY
+// EXEC LNKEDT
+
+JOB  CALCPI    03/29/88   DISK LINKAGE EDITOR DIAGNOSTIC OF INPUT
+
+ACTION TAKEN  MAP
+LIST   ENTRY
+03/29/88   PHASE  XFR-AD  LOCORE  HICORE  DSK-AD   ESD TYPE  LABEL     LOADED  REL-FR
+
+        PHASE***  001930  001800  00F5A3  1A 05 1  CSECT               001800  001800
+EOJ CALCPI                                                              00.18.08,DURATION 00.00.00

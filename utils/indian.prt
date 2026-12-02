@@ -1,0 +1,181 @@
+
+// JOB INDIAN                                                           00.39.35
+// DLBL IJSYS01,'DOS.WORKFILE.001',0,SD
+// EXTENT SYS001,WRK14A,1,1,600,300
+// DLBL IJSYS02,'DOS.WORKFILE.002',0,SD
+// EXTENT SYS002,WRK14A,1,1,900,300
+// DLBL IJSYS03,'DOS.WORKFILE.003',0,SD
+// EXTENT SYS003,WRK14A,1,1,1200,300
+// DLBL IJSYSLN,'DOS.WORKFILE.LNK',0,SD
+// EXTENT SYSLNK,WRK14A,1,1,1500,300
+// DLBL IJSYSSL,'DOS.SYSRES.FILE.VOLUME.2',,SD
+// EXTENT SYSSLB,RES11B,1,1,330,1650
+// ASSGN SYS001,X'192'
+// ASSGN SYS002,X'192'
+// ASSGN SYS003,X'192'
+// ASSGN SYSLNK,X'192'
+// ASSGN SYSSLB,X'131'
+// OPTION LINK,DECK,NOXREF,LIST
+// EXEC ASSEMBLY
+
+                                              EXTERNAL SYMBOL DICTIONARY                                     PAGE    1
+ SYMBOL  TYPE ID  ADDR  LENGTH LD ID
+
+
+          PC  01 000000 00024D
+       TEST PROGRAM                                                                                            PAGE    1
+
+
+  LOC  OBJECT CODE    ADDR1 ADDR2  STMT   SOURCE STATEMENT                                          DOS CL3-10 03/29/88
+
+                                      2          PRINT NOGEN
+000000                                3          START 0
+00000C                                4 READR    EQU   X'00C'
+00000E                                5 PRINTR   EQU   X'00E'
+000000                                6 R0       EQU   0
+000001                                7 R1       EQU   1
+000002                                8 R2       EQU   2
+000003                                9 R3       EQU   3
+000004                               10 R4       EQU   4
+000005                               11 R5       EQU   5
+000006                               12 R6       EQU   6
+000007                               13 R7       EQU   7
+000008                               14 R8       EQU   8
+000009                               15 R9       EQU   9
+00000A                               16 R10      EQU   10
+00000B                               17 R11      EQU   11
+00000C                               18 R12      EQU   12
+00000D                               19 R13      EQU   13
+00000E                               20 R14      EQU   14
+00000F                               21 R15      EQU   15
+000000                               22          USING *,0
+000000 80000000                      23 INITPSW  DC    X'80000000'
+000004 00000100                      24          DC    A(INDIAN)
+000008                               25 CCW1     DS    D
+000010                               26 CCW2     DS    D
+000018                               27 EXTOPSW  DS    D
+000020                               28 SVCOPSW  DS    D
+000028                               29 PRGOPSW  DS    D
+000030                               30 MCOPSW   DS    D
+000038                               31 IOOPSW   DS    D
+000040                               32 CSW      DS    D
+000048                               33 CAW      DS    D
+000050                               34 TIMER    DS    D
+000058 0002000000000004              35 EXTPSW   DC    X'0002000000000004'
+000060 0002000000000008              36 SVCPSW   DC    X'0002000000000008'
+000068 000200000000000C              37 PRGPSW   DC    X'000200000000000C'
+000070 0002000000000010              38 MCPSW    DC    X'0002000000000010'
+000078 00000000                      39 IOPSW    DC    X'00000000'
+00007C 00000184                      40          DC    A(IOINT)
+000080                               41          DS    128C
+                                     42 * Start
+000100 05B0                          43 INDIAN   BALR  11,0
+000102                               44          USING *,11
+                                     45 * R11 = 102
+000102 4110 B10E            00210    46 AGAIN    LA    R1,PROMPT
+000106 5010 0048            00048    47          ST    R1,CAW
+00010A 9C00 000E      0000E          48          SIO   PRINTR
+00010E 4110 B116            00218    49          LA    R1,READCCW
+000112 5010 0048            00048    50          ST    R1,CAW
+000116 9C00 000C      0000C          51          SIO   READR
+00011A 8200 B136      00238          52 WAIT     LPSW  WAITPSW
+       TEST PROGRAM                                                                                            PAGE    2
+
+
+  LOC  OBJECT CODE    ADDR1 ADDR2  STMT   SOURCE STATEMENT                                          DOS CL3-10 03/29/88
+
+00011E D302 B09D B09A 0019F 0019C    53 CALC     MVZ   YEARZ,INTZ
+000124 F263 B0A0 B096 001A2 00198    54          PACK  PRINCP,PRINCZ
+00012A F212 B0A7 B09A 001A9 0019C    55          PACK  INTP,INTZ
+000130 F272 B0AE B09D 001B0 0019F    56          PACK  YEARSP,YEARZ
+000136 4F40 B0AE            001B0    57          CVB   4,YEARSP
+00013A FC61 B0A0 B0A7 001A2 001A9    58 LOOP     MP    PRINCP,INTP
+000140 FA61 B0A0 B0B6 001A2 001B8    59          AP    PRINCP,ROUND
+000146 D100 B0A5 B0A6 001A7 001A8    60          MVN   PRINCP+5(1),PRINCP+6
+00014C D205 B0B8 B0A0 001BA 001A2    61          MVC   TEMP,PRINCP
+000152 F865 B0A0 B0B8 001A2 001BA    62          ZAP   PRINCP,TEMP
+000158 4640 B038            0013A    63          BCT   4,LOOP
+00015C D20E B0BE B0DB 001C0 001DD    64          MVC   BALANCE,TEMPLATE
+000162 4110 B0C8            001CA    65          LA    1,BALANCE+10
+000166 DF0E B0BE B0A0 001C0 001A2    66          EDMK  BALANCE,PRINCP
+00016C 0610                          67          BCTR  1,0
+00016E D200 1000 B14A 00000 0024C    68          MVC   0(1,1),=C'$'
+000174 4110 B11E            00220    69          LA    1,WRITE
+000178 5010 0048            00048    70          ST    1,CAW
+00017C 9C00 000E      0000E          71          SIO   PRINTR
+000180 8200 B13E      00240          72 STOP     LPSW  STOPPSW
+                                     73 *
+                                     74 * Interrupt handler
+000184 5820 0044            00044    75 IOINT    L     R2,CSW+4
+                                     76 * Check for Channel end
+000188 5420 B146            00248    77          N     R2,=X'08000000'
+00018C 4740 B092            00194    78          BC    4,CONT
+                                     79 * Keep waiting
+000190 8200 B136      00238          80          LPSW  WAITPSW
+                                     81 * Return and continue
+000194 8200 B12E      00230          82 CONT     LPSW  CALCPSW
+000198 F2F4F0C0                      83 PRINCZ   DC    ZL4'24.00'
+00019C F1F0C3                        84 INTZ     DC    ZL3'1.03'
+00019F F0F0C5                        85 YEARZ    DC    ZL3'005'
+0001A2                               86 PRINCP   DS    PL7
+0001A9                               87 INTP     DS    PL2
+0001B0                               88 YEARSP   DS    D
+0001B8 050C                          89 ROUND    DC    PL2'50'
+0001BA                               90 TEMP     DS    PL6
+0001C0                               91 BALANCE  DS    ZL15
+0001CF E38885408195A2A6              92 INTRO    DC    C'The answer is '
+0001DD 4020202020202020              93 TEMPLATE DC    X'4020202020202020202020214B2121' EDIT MASK, 15 BYTES
+0001EC C595A385994095A4              94 PRMPT    DC    C'Enter number of years (3 digits): '
+                                     95 * PROMPT writes out a message (no CR) with SIL
+00020E 0000
+000210 010001EC20000022              96 PROMPT   CCW   X'01',PRMPT,X'20',L'PRMPT
+                                     97 * READCCW reads 3 bytes and interrupts
+000218 0A00019F08000003              98 READCCW  CCW   X'0A',YEARZ,X'08',L'YEARZ
+                                     99 * The following NOP does an interrupt
+                                    100 *         CCW   X'03',X'000000',X'08',X'000001'
+000220 090001CF8000000E             101 WRITE    CCW   X'09',INTRO,X'80',L'INTRO
+000228 090001C00000000F             102          CCW   X'09',BALANCE,X'00',L'BALANCE
+       TEST PROGRAM                                                                                            PAGE    3
+
+
+  LOC  OBJECT CODE    ADDR1 ADDR2  STMT   SOURCE STATEMENT                                          DOS CL3-10 03/29/88
+
+000230                              103          DS    0D
+000230 00000000                     104 CALCPSW  DC    X'00000000'
+000234 0000011E                     105          DC    A(CALC)
+000238 80020000                     106 WAITPSW  DC    X'80020000'
+00023C 0000011A                     107          DC    A(WAIT)
+000240 00020000                     108 STOPPSW  DC    X'00020000'
+000244 00000180                     109          DC    A(STOP)
+                                    110 *
+000100                              111          END   INDIAN
+000248 08000000                     112                =X'08000000'
+00024C 5B                           113                =C'$'
+                                                 RELOCATION DICTIONARY                                          PAGE   1
+
+
+ POS.ID   REL.ID   FLAGS   ADDRESS
+
+   01       01      0C     000004
+   01       01      0C     00007C
+   01       01      08     000211
+   01       01      08     000219
+   01       01      08     000221
+   01       01      08     000229
+   01       01      0C     000234
+   01       01      0C     00023C
+   01       01      0C     000244
+
+
+
+NO STATEMENTS FLAGGED IN THIS ASSEMBLY
+// EXEC LNKEDT
+
+JOB  INDIAN    03/29/88   DISK LINKAGE EDITOR DIAGNOSTIC OF INPUT
+
+ACTION TAKEN  MAP
+LIST   ENTRY
+03/29/88   PHASE  XFR-AD  LOCORE  HICORE  DSK-AD   ESD TYPE  LABEL     LOADED  REL-FR
+
+        PHASE***  001900  001800  001A4C  1A 05 1  CSECT               001800  001800
+EOJ INDIAN                                                              00.39.35,DURATION 00.00.00
