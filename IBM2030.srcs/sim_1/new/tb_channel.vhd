@@ -31,6 +31,7 @@ architecture sim of tb_channel is
     signal irq : std_logic;
 
     signal done_sim : boolean := false;
+    signal cpu_step : integer := 0;     -- tells the PS model how far the CPU model has got
 
     function to_bus(d : std_logic_vector(7 downto 0)) return std_logic_vector is
         variable r : std_logic_vector(8 downto 0); variable p : std_logic := '1';
@@ -62,6 +63,7 @@ architecture sim of tb_channel is
     type byte_array is array (0 to 15) of std_logic_vector(7 downto 0);
     shared variable in_bytes : byte_array;
     shared variable n_in : integer := 0;
+    shared variable n_out : integer := 0;   -- output bytes sent in this operation
 begin
     clk <= not clk after 10 ns when not done_sim;   -- 50 MHz
 
@@ -169,7 +171,8 @@ begin
                             in_bytes(n_in) := from_bus(bus_in);
                             n_in := n_in + 1;
                         else                         -- Output
-                            bus_out <= to_bus(std_logic_vector(to_unsigned(character'pos(out_data(nsrv + 1)), 8)));
+                            bus_out <= to_bus(std_logic_vector(to_unsigned(character'pos(out_data(n_out + 1)), 8)));
+                            n_out := n_out + 1;
                             wait for 50 ns;
                         end if;
                         srv_out <= '1';
@@ -207,8 +210,13 @@ begin
             variable f : boolean;
             variable s : std_logic_vector(7 downto 0);
         begin
+            n_out := 0;
             select_dev(DEV, c, f);
             assert f report "device did not answer selection" severity failure;
+            -- Initial status must not wait for the PS (the Model 30 gives up
+            -- after about 200 us and raises Address Out)
+            if sta_in /= '1' then wait until sta_in = '1' for 20 us; end if;
+            assert sta_in = '1' report "no initial status within 20 us of Command Out" severity error;
             loop
                 serve(stop_after, out_data, s);
                 exit when s /= x"FF" and s /= x"00";   -- ending or other status
@@ -264,6 +272,51 @@ begin
             exit when st = x"0C";
         end loop;
         assert st = x"0C" and n_in = 3 report "busy test end " & hex(st) & " n=" & integer'image(n_in) severity error;
+
+        report "TEST 7: Read (02), GO 300 us after the command";
+        n_in := 0;
+        operation(x"02", -1, "", st);
+        assert st = x"0C" report "ending status " & hex(st) severity error;
+        assert n_in = 2 and in_bytes(0) = x"C1" and in_bytes(1) = x"C2"
+            report "slow GO: received " & integer'image(n_in) & " bytes" severity error;
+
+        report "TEST 8: command rejected (LENGTH 0, Unit Check)";
+        operation(x"07", -1, "", st);
+        assert st = x"0E" report "reject ending status " & hex(st) severity error;
+
+        report "TEST 9: next command before the PS has read the last result";
+        operation(x"01", -1, "XYZ", st);
+        assert st = x"0C" report "ending status " & hex(st) severity error;
+        select_dev(DEV, x"03", ok);
+        serve(-1, "", st);
+        assert st = x"00" report "initial status " & hex(st) severity error;
+        cpu_step <= 9;
+        loop
+            poll(ok);
+            assert ok report "no reconnection for the ending status" severity failure;
+            serve(-1, "", st);
+            exit when st /= x"00" and st /= x"FF";
+        end loop;
+        assert st = x"0C" report "no-op ending status " & hex(st) severity error;
+
+        report "TEST 10: Interface Disconnect during initial status";
+        select_dev(DEV, x"02", ok);
+        if sta_in /= '1' then wait until sta_in = '1' for 20 us; end if;
+        assert sta_in = '1' report "no initial status" severity error;
+        bus_out <= to_bus(x"FF");
+        wait for 100 ns;
+        adr_out <= '1';                     -- Address Out instead of Service Out
+        wait until opl_in = '0' for 5 us;
+        assert opl_in = '0' and sta_in = '0' report "device did not disconnect" severity error;
+        wait for 200 ns;
+        adr_out <= '0';
+        cpu_step <= 10;
+        wait for 100 us;
+        assert req_in = '0' report "Request In for a dropped command" severity error;
+        select_dev(DEV, x"00", ok);         -- Test I/O: nothing pending, not busy
+        serve(-1, "", st);
+        assert st = x"00" report "TIO after disconnect " & hex(st) severity error;
+        cpu_step <= 11;
 
         wait for 5 us;
         report "CPU model done";
@@ -363,6 +416,63 @@ begin
         if irq /= '1' then wait until irq = '1' for 2 ms; end if;
         rd(16#0C#, d);
         assert d(10) = '1' and unsigned(d(29 downto 16)) = 3 report "PS: test 6 STATUS " & hex(d) severity error;
+        wr(16#08#, x"00000010");          -- CLEAR
+        wait for 1 us;
+
+        -- TEST 7: Read 2 bytes, GO 300 us after the command
+        get_cmd(x"02");
+        wait for 300 us;
+        rd(16#18#, d);
+        assert d(3 downto 0) = x"0" and d(8) = '0'
+            report "PS: test 7 not disconnected while waiting for GO, STATE " & hex(d) severity error;
+        wr(16#2000#, x"0000C2C1");
+        wr(16#14#, x"00000002");
+        wr(16#08#, x"00000003");          -- GO | INPUT, multiplex
+        wait for 1 us;
+        if irq /= '1' then wait until irq = '1' for 2 ms; end if;
+        rd(16#0C#, d);
+        assert d(10) = '1' and unsigned(d(29 downto 16)) = 2 report "PS: test 7 STATUS " & hex(d) severity error;
+        wr(16#08#, x"00000010");
+        wait for 1 us;
+
+        -- TEST 8: reject: LENGTH 0, extra status Unit Check
+        get_cmd(x"07");
+        wr(16#14#, x"00000000");
+        wr(16#08#, x"00000201");          -- GO, status 02
+        wait for 1 us;
+        if irq /= '1' then wait until irq = '1' for 2 ms; end if;
+        rd(16#0C#, d);
+        assert d(10) = '1' and unsigned(d(29 downto 16)) = 0 report "PS: test 8 STATUS " & hex(d) severity error;
+        wr(16#08#, x"00000010");
+        wait for 1 us;
+
+        -- TEST 9: Write 3 bytes; read the result only after command 03 has come
+        get_cmd(x"01");
+        wr(16#14#, x"00000003");
+        wr(16#08#, x"00000001");          -- GO, output, multiplex
+        if cpu_step < 9 then wait until cpu_step = 9 for 5 ms; end if;
+        rd(16#0C#, d);
+        assert d(10) = '1' and d(8) = '1' and d(7 downto 0) = x"03" and unsigned(d(29 downto 16)) = 3
+            report "PS: test 9 result lost, STATUS " & hex(d) severity error;
+        rd(16#2000#, d);
+        assert d(23 downto 0) = x"5A5958" report "PS: test 9 data " & hex(d) severity error;
+        wr(16#08#, x"00000010");          -- CLEAR (as S360_WAIT_END does)
+        wr(16#14#, x"00000000");
+        wr(16#08#, x"00000001");          -- GO for 03 with LENGTH 0
+        wait for 1 us;
+        if irq /= '1' then wait until irq = '1' for 2 ms; end if;
+        rd(16#0C#, d);
+        assert d(10) = '1' and d(8) = '0' and unsigned(d(29 downto 16)) = 0
+            report "PS: test 9 no-op STATUS " & hex(d) severity error;
+        wr(16#08#, x"00000010");
+        wait for 1 us;
+
+        -- TEST 10: the command dropped by Interface Disconnect
+        if cpu_step < 10 then wait until cpu_step = 10 for 5 ms; end if;
+        rd(16#0C#, d);
+        assert d(8) = '0' and d(15) = '1' report "PS: test 10 STATUS " & hex(d) severity error;
+        if cpu_step < 11 then wait until cpu_step = 11 for 5 ms; end if;
+        assert cpu_step = 11 report "PS: CPU model did not finish" severity error;
 
         wait for 20 us;
         report "SIMULATION COMPLETE";

@@ -8,13 +8,17 @@
  * that has the file open supplies the device behaviour:
  *
  *   1. ioctl(S360_WAIT_COMMAND)  wait for a command from the channel. The
- *                                channel stays connected until step 3.
+ *                                device has already given the channel
+ *                                initial status 00 and disconnected; it
+ *                                reconnects for the data after step 3, so
+ *                                there is no time limit on steps 2 and 3.
  *   2. pwrite()                  for an Input command (Read, Sense), put the
  *                                data in the buffer (offset 0).
  *   3. ioctl(S360_START)         Input or Output, Burst or Multiplex, the
  *                                number of bytes, and any extra ending status
  *                                (Unit Check, Unit Exception). Length 0 ends
- *                                the command at once with that status.
+ *                                the command with that status and no data
+ *                                (e.g. Unit Check to reject the command).
  *   4. ioctl(S360_WAIT_END)      wait for the transfer and ending status to
  *                                finish; returns the byte count.
  *   5. pread()                   for an Output command (Write), the data the

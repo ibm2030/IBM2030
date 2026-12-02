@@ -40,7 +40,8 @@
 --                                            Channel End + Device End (e.g. 0x02 Unit
 --                                            Check, 0x01 Unit Exception)
 --                                    Byte writes supported. Reset value 0.
---   0x000C         STATUS    RO      [7:0]   Last command byte from the channel
+--   0x000C         STATUS    RO      [7:0]   Last command accepted from the channel
+--                                            (not Test I/O or a command refused as busy)
 --                                    [8]     CMD_PENDING: command waiting for GO (irq)
 --                                    [9]     BUSY: operation in progress
 --                                    [10]    DONE: ending status accepted (irq)
@@ -296,7 +297,8 @@ signal my_bus : std_logic_vector(8 downto 0) := (others => '0');
 
 -- Transfer state
 signal sel_initial : std_logic := '0';          -- selected by the channel (Address Out), not reconnecting
-signal command : std_logic_vector(7 downto 0) := (others => '0');
+signal command : std_logic_vector(7 downto 0) := (others => '0');      -- last command accepted
+signal cmd_byte : std_logic_vector(7 downto 0) := (others => '0');     -- command byte of this selection
 signal cmd_pending, xfer_active, xfer_input, xfer_burst : std_logic := '0';
 signal status_pending, attn_pending, stacked : std_logic := '0';
 signal done_flag, stopped_flag, reset_flag, halted_flag : std_logic := '0';
@@ -588,12 +590,18 @@ end process;
 -- rises, so the device stays selected by holding Operational In.
 --
 -- Initial selection: the channel answers Address In with Command Out and the
--- command byte on Bus Out. The command is placed in STATUS for the Processor
--- System (PS), and the device stays connected until the PS writes GO
--- (CONTROL bit 0) with the direction (Input/Output), mode (Burst/Multiplex),
--- extra ending status bits and LENGTH. Then the device presents initial
--- status 00 (or Channel End + Device End if LENGTH is 0). Command 00 (Test I/O)
--- and any command while the device is busy are answered without the PS.
+-- command byte on Bus Out. The device presents initial status 00 at once,
+-- without waiting for the Processor System (PS): the Model 30 gives up on a
+-- device that has not presented initial status about 200 us after Command
+-- Out, and raises Address Out (Interface Disconnect). The command is placed in
+-- STATUS (CMD_PENDING) and the device disconnects once the status is accepted.
+-- The PS then writes GO (CONTROL bit 0) with the direction (Input/Output),
+-- mode (Burst/Multiplex), extra ending status bits and LENGTH, and the device
+-- reconnects with Request In for the data. With LENGTH 0 there is no data: the
+-- device reconnects and presents Channel End + Device End (plus the extra
+-- status bits, e.g. Unit Check for a rejected command) as ending status.
+-- Command 00 (Test I/O), and any command while a command is pending or a
+-- transfer is active, are answered without the PS.
 --
 -- Data transfer: one byte every BYTETIME microseconds. Input: the byte from
 -- the buffer goes on Bus In with Service In, and the channel takes it with
@@ -612,8 +620,14 @@ end process;
 --
 -- Interface Disconnect: Address Out while this device is connected (and not
 -- being selected) ends the operation; STATUS.HALTED is set and Channel End +
--- Device End is presented later. Operational Out down (System Reset) resets
--- the channel side and sets STATUS.RESET.
+-- Device End is presented later. If it comes while the initial status of a
+-- new command is being presented, the command is dropped (CMD_PENDING clears)
+-- and no status is presented for it. Operational Out down (System Reset)
+-- resets the channel side and sets STATUS.RESET.
+--
+-- DONE, STOPPED, HALTED and the byte count of an operation stay as they are
+-- until GO starts the next one, so the PS can read them even if the channel
+-- has already sent another command.
 --
 -- All channel inputs are synchronised to s_axi_aclk, which also runs this state
 -- machine; the CPU must hold each Bus Out value stable while its tag is up.
@@ -744,15 +758,46 @@ begin
             my_sta_in <= '0';
             my_srv_in <= '0';
             my_bus <= (others => '0');
-            cmd_pending <= '0';
             halted_flag <= '1';
-            if xfer_active = '1' or cmd_pending = '1' then
-                xfer_active <= '1';
+            if kind = K_INITIAL and (st = S_STATUS or st = S_STATUS_TAG) then
+                -- Initial status not accepted: the command was never started.
+                -- Drop it, even if GO has already come.
+                cmd_pending <= '0';
+                xfer_active <= '0';
+                status_pending <= '0';
+            elsif xfer_active = '1' then
                 status_pending <= '1';
                 pend_stat <= ST_CE_DE or extra_status;
             end if;
 
         else
+            -- GO: start the pending command. Its initial status has been (or
+            -- is being) presented; the transfer, or the ending status for
+            -- LENGTH 0, follows through Request In.
+            if go_pulse = '1' and cmd_pending = '1' then
+                cmd_pending <= '0';
+                xfer_input <= control_reg(1);
+                xfer_burst <= control_reg(2);
+                extra_status <= control_reg(15 downto 8);
+                if length_reg > to_unsigned(BUFFER_SIZE, 14) then
+                    len := to_unsigned(BUFFER_SIZE, 14);
+                else
+                    len := length_reg;
+                end if;
+                xfer_len <= len;
+                count <= (others => '0');
+                done_flag <= '0';
+                stopped_flag <= '0';
+                halted_flag <= '0';
+                xfer_active <= '1';
+                if len = 0 then
+                    status_pending <= '1';
+                    pend_stat <= ST_CE_DE or control_reg(15 downto 8);
+                else
+                    timer_start <= '1';
+                end if;
+            end if;
+
             -- Requests from the Processor System
             if clear_pulse = '1' then
                 done_flag <= '0';
@@ -769,7 +814,7 @@ begin
             when S_IDLE =>
                 -- Not connected. Ask for selection when there is status to
                 -- present, Attention, or the next byte of a Multiplex transfer.
-                if status_pending = '1' or (attn_pending = '1' and xfer_active = '0')
+                if status_pending = '1' or (attn_pending = '1' and xfer_active = '0' and cmd_pending = '0')
                    or (xfer_active = '1' and timer_done = '1' and timer_start = '0') then
                     my_req_in <= '1';
                 else
@@ -789,7 +834,7 @@ begin
                 my_adr_in <= '1';
                 if my_adr_in = '1' and cmd_out_s = '1' then
                     if sel_initial = '1' then
-                        command <= bus_to_byte(bus_out_s);
+                        cmd_byte <= bus_to_byte(bus_out_s);
                     end if;
                     my_adr_in <= '0';
                     my_bus <= (others => '0');
@@ -799,16 +844,16 @@ begin
             when S_ADR_END =>
                 if cmd_out_s = '0' then
                     if sel_initial = '1' then
-                        if command = x"00" then
+                        if cmd_byte = x"00" then
                             -- Test I/O: present any pending status, else busy or zero
                             if status_pending = '1' then
                                 stat <= pend_stat;
                                 status_pending <= '0';
                                 kind <= K_ENDING;
-                            elsif attn_pending = '1' and xfer_active = '0' then
+                            elsif attn_pending = '1' and xfer_active = '0' and cmd_pending = '0' then
                                 stat <= ST_ATTENTION;
                                 kind <= K_ATTN;
-                            elsif xfer_active = '1' then
+                            elsif xfer_active = '1' or cmd_pending = '1' then
                                 stat <= ST_BUSY;
                                 kind <= K_OTHER;
                             else
@@ -816,19 +861,21 @@ begin
                                 kind <= K_OTHER;
                             end if;
                             st <= S_STATUS;
-                        elsif xfer_active = '1' or status_pending = '1' then
+                        elsif xfer_active = '1' or status_pending = '1' or cmd_pending = '1' then
                             -- Already working on a command
                             stat <= ST_BUSY;
                             kind <= K_OTHER;
                             st <= S_STATUS;
                         else
-                            -- New command: hand it to the Processor System
+                            -- New command: present initial status 00 now and
+                            -- hand the command to the Processor System
+                            -- (a Test I/O or a Busy reply later must not change
+                            -- the command the PS is about to read)
+                            command <= cmd_byte;
                             cmd_pending <= '1';
-                            done_flag <= '0';
-                            stopped_flag <= '0';
-                            halted_flag <= '0';
-                            count <= (others => '0');
-                            st <= S_WAIT_PS;
+                            stat <= x"00";
+                            kind <= K_INITIAL;
+                            st <= S_STATUS;
                         end if;
                     else
                         -- Reconnection: carry on with what we asked for
@@ -837,7 +884,7 @@ begin
                             status_pending <= '0';
                             kind <= K_ENDING;
                             st <= S_STATUS;
-                        elsif attn_pending = '1' and xfer_active = '0' then
+                        elsif attn_pending = '1' and xfer_active = '0' and cmd_pending = '0' then
                             stat <= ST_ATTENTION;
                             kind <= K_ATTN;
                             st <= S_STATUS;
@@ -852,29 +899,9 @@ begin
                 end if;
 
             when S_WAIT_PS =>
-                -- Connected, waiting for the Processor System to write GO
-                if go_pulse = '1' then
-                    cmd_pending <= '0';
-                    xfer_input <= control_reg(1);
-                    xfer_burst <= control_reg(2);
-                    extra_status <= control_reg(15 downto 8);
-                    if length_reg > to_unsigned(BUFFER_SIZE, 14) then
-                        len := to_unsigned(BUFFER_SIZE, 14);
-                    else
-                        len := length_reg;
-                    end if;
-                    xfer_len <= len;
-                    count <= (others => '0');
-                    xfer_active <= '1';
-                    if len = 0 then
-                        stat <= ST_CE_DE or control_reg(15 downto 8);
-                        kind <= K_ENDING;
-                    else
-                        stat <= x"00";
-                        kind <= K_INITIAL;
-                    end if;
-                    st <= S_STATUS;
-                end if;
+                -- Not used: initial status no longer waits for the PS. Kept so
+                -- that the STATE register numbering (S360_FSM_NAMES) stays the same.
+                st <= S_IDLE;
 
             when S_STATUS =>
                 -- Status byte on Bus In, then Status In
@@ -894,9 +921,18 @@ begin
                 if srv_out_s = '0' and cmd_out_s = '0' then
                     case kind is
                     when K_INITIAL =>
-                        -- Command accepted: start the byte transfers
-                        timer_start <= '1';
-                        if xfer_burst = '1' then
+                        -- Command accepted. If GO has already come: with
+                        -- LENGTH 0, present the ending status while still
+                        -- connected; in Burst mode stay connected for the
+                        -- transfer (the byte timer started at GO). Otherwise
+                        -- disconnect; Request In brings the device back for
+                        -- the data or the ending status.
+                        if status_pending = '1' then
+                            stat <= pend_stat;
+                            status_pending <= '0';
+                            kind <= K_ENDING;
+                            st <= S_STATUS;
+                        elsif xfer_active = '1' and xfer_burst = '1' then
                             st <= S_BURST_WAIT;
                         else
                             my_opl_in <= '0';
