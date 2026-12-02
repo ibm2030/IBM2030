@@ -39,9 +39,15 @@ LAYER_FILES := $(shell find $(LAYER) -type f)
 # Programs kept in both utils/ and the layer (README step 4)
 SHARED_SOURCES := ls_dump ms_dump hdmi_tpg chscope
 
+# Everything in utils/ is installed in /usr/share/s360/jobs by the s360-jobs
+# recipe: jobs (.jcl, .pch, .prt), card input, scripts and program sources.
+# utils/ is the only copy; it is copied into the workspace layer (README step 4)
+JOBS       := $(filter-out %~,$(wildcard $(CURDIR)/utils/*))
+JOBS_DIR   := $(EDF_LAYER)/recipes-apps/s360-jobs/files/jobs
+
 # Lines the build needs in conf/local.conf (README step 6)
 LOCAL_CONF_LINES := \
-	'IMAGE_INSTALL:append = " axibram ls-dump ms-dump hdmi-tpg s360chan s360dev chscope"' \
+	'IMAGE_INSTALL:append = " axibram ls-dump ms-dump hdmi-tpg s360chan s360dev chscope s360-jobs"' \
 	'IMAGE_FSTYPES:append = " wic"' \
 	'ROOT_PARTNUM:pn-u-boot-xlnx-scr = "2"' \
 	'DEFAULT_UBOOT_XLNX_BOOT_SCR:pn-u-boot-xlnx-scr = "xilinx-default-sd.cmd"'
@@ -72,9 +78,13 @@ check:
 
 # --- Step 4: project layer ----------------------------------------------------
 
-# Copy edf/meta-user into the EDF workspace (the repo copy is the master)
-$(STAMPS)/layer: $(LAYER_FILES) | $(STAMPS) check
+# Copy edf/meta-user into the EDF workspace (the repo copy is the master), then
+# utils/ into the s360-jobs recipe. $(CURDIR)/utils is also a prerequisite so
+# that a file deleted from utils/ is deleted from the image
+$(STAMPS)/layer: $(LAYER_FILES) $(JOBS) $(CURDIR)/utils | $(STAMPS) check
 	rsync -a --delete $(LAYER)/ $(EDF_LAYER)/
+	mkdir -p $(JOBS_DIR)
+	rsync -a --delete --exclude='*~' $(CURDIR)/utils/ $(JOBS_DIR)/
 	@touch $@
 
 # --- Step 5: machine from the XSA ---------------------------------------------
@@ -96,8 +106,9 @@ $(STAMPS)/machine: $(EDF)/sdt/system-top.dts $(STAMPS)/layer | $(STAMPS)
 
 # --- Step 6: local.conf -------------------------------------------------------
 
-# Add any missing lines; gen-machine-conf maintains the MACHINE line
-$(STAMPS)/localconf: $(STAMPS)/machine | $(STAMPS)
+# Add any missing lines; gen-machine-conf maintains the MACHINE line. Rechecked
+# when the Makefile (LOCAL_CONF_LINES) changes
+$(STAMPS)/localconf: $(STAMPS)/machine $(firstword $(MAKEFILE_LIST)) | $(STAMPS)
 	@for l in $(LOCAL_CONF_LINES); do \
 	    grep -qxF "$$l" $(LOCAL_CONF) || { echo "local.conf += $$l"; echo "$$l" >> $(LOCAL_CONF); }; \
 	done

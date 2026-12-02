@@ -158,11 +158,12 @@ For example: `make EDF=/mnt/data/edf VITIS=/mnt/data/2026.2/Vitis`.
 `make` builds the image as follows:
 * `make check` runs first. It stops if the XSA, the EDF workspace or `sdtgen` is missing, or if a program in `utils` (`ls_dump.c`, `ms_dump.c`, `hdmi_tpg.c`, `chscope.c`) differs from its copy in `edf/meta-user`.
 * It copies `edf/meta-user` to `$EDF/sources/meta-user` (step 4). The repository copy is the master; files deleted from it are deleted from the workspace.
+* It copies everything in `utils` into the `s360-jobs` recipe in the workspace (step 4).
 * When the XSA changes, it runs `sdtgen` and `gen-machine-conf` (step 5). It uses `gen-machine-conf --force`, because without it a new XSA can leave the old Linux device tree in place. `--force` also appends another `MACHINE` block to `local.conf`, so the `Makefile` restores `local.conf` from a copy it takes first.
 * It adds the meta-user layer to the build, if it is not already there, and any missing step 6 lines to `local.conf`.
 * It runs `bitbake xilinx-bootbin core-image-minimal` (step 7), and links `zybo2030-sd.wic` in the repository to the `.wic` in the EDF deploy directory.
 
-Each step is redone only when its inputs change: the XSA, or any file in `edf/meta-user`. The record of what has been done is in `.make/`. `make clean` deletes it and the `zybo2030-sd.wic` link, but leaves the EDF build output alone.
+Each step is redone only when its inputs change: the XSA, any file in `edf/meta-user`, or any file in `utils`. The record of what has been done is in `.make/`. `make clean` deletes it and the `zybo2030-sd.wic` link, but leaves the EDF build output alone.
 
 `make sdcard` builds the image if needed, writes it to the card with `dd`, and grows the root partition to fill the card (step 8). It needs `sudo`. It refuses if `DEV` is not a whole disk that is removable or on USB. Without `CONFIRM=yes` it only shows the disk's size, model and mount points, so run it once without `CONFIRM` to check that `DEV` is the card.
 
@@ -170,12 +171,15 @@ Each step is redone only when its inputs change: the XSA, or any file in `edf/me
 
 ```bash
 cp -r $REPO/edf/meta-user $EDF/sources/meta-user
+mkdir -p $EDF/sources/meta-user/recipes-apps/s360-jobs/files/jobs
+cp $REPO/utils/* $EDF/sources/meta-user/recipes-apps/s360-jobs/files/jobs/
 ```
 
 `edf/meta-user` holds:
 * the `axibram` driver
 * the `s360chan` driver for the channel peripherals (`PCH00D`, `PRT00C`, ...)
 * the `ls-dump`, `ms-dump`, `hdmi-tpg`, `s360dev` and `chscope` recipes
+* the `s360-jobs` recipe, which installs everything in `utils` in `/usr/share/s360/jobs` on the board: the sample DOS/360 jobs (source `.jcl`, punched object deck `.pch`, printer listing `.prt`), card reader input (`.in`), scripts (`.sh`, installed executable) and the program sources. These files are kept only in `utils`, so copy them into the recipe as shown above whenever they change.
 * the U-Boot and kernel configuration fragments
 * `system-user.dtsi`
 
@@ -208,7 +212,7 @@ Edit `$EDF/build/conf/local.conf` and add these lines at the end. If `gen-machin
 
 ```
 MACHINE = "zybo2030"
-IMAGE_INSTALL:append = " axibram ls-dump ms-dump hdmi-tpg s360chan s360dev chscope"
+IMAGE_INSTALL:append = " axibram ls-dump ms-dump hdmi-tpg s360chan s360dev chscope s360-jobs"
 IMAGE_FSTYPES:append = " wic"
 ROOT_PARTNUM:pn-u-boot-xlnx-scr = "2"
 DEFAULT_UBOOT_XLNX_BOOT_SCR:pn-u-boot-xlnx-scr = "xilinx-default-sd.cmd"
