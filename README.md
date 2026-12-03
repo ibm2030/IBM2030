@@ -299,8 +299,24 @@ s360dev /dev/prt00c 1403 /home/amd-edf/print.txt crlf           # printer
 s360dev /dev/rdr012 2540R /home/amd-edf/deck.txt ascii eof      # card reader (a block named RDR012)
 ```
 
-Device types: `1442`, `2501`, `2540R`, `3505` (reader), `2540P`, `3525` (punch), `1403`, `3211` (printer).
-Options: `-b` Burst mode (default Multiplex), `-t usec` byte transfer time, `-v` log each command. `kill -HUP` re-opens the files, `kill -USR1` logs the handler settings, counts and device status, and `kill -TERM` stops it.
+Each device type has a default mode (burst or multiplex) and two speeds: the time between the bytes of one command, and the cycle time, which is the least time from the start of one Read or Write command to the start of the next. They are in the `devtypes` table in `s360dev.c`, and `s360dev -d` (or `s360dev` with no parameters) lists them:
+
+| Type | Device | Byte time | Cycle time | Mode | Speed |
+|---|---|---|---|---|---|
+| `1442` | reader | 1875 µs | 150 ms | multiplex | 400 cards/min |
+| `2501` | reader | 1250 µs | 100 ms | multiplex | 600 cards/min |
+| `2540R` | reader | 1 µs | 60 ms | burst | 1000 cards/min |
+| `3505` | reader | 1 µs | 75 ms | burst | 800 cards/min |
+| `2540P` | punch | 1 µs | 200 ms | burst | 300 cards/min |
+| `3525` | punch | 1 µs | 200 ms | burst | 300 cards/min |
+| `1403` | printer | 1 µs | 100 ms | burst | 600 lines/min |
+| `3211` | printer | 1 µs | 30 ms | burst | 2000 lines/min |
+
+A byte time of 1 µs is the hardware's minimum, so the channel sets the actual rate. Sense and control commands (including printer Space and Skip) are not delayed.
+
+In burst mode the device stays connected to the channel for the whole transfer. The `1442` and `2501` default to multiplex mode because they are unbuffered, and would hold the channel while the card is read.
+
+Options: `-b` burst mode, `-m` multiplex mode, `-t usec` byte time, `-c usec` cycle time (0 for no limit), `-v` log each command. `kill -HUP` re-opens the files, `kill -USR1` logs the handler settings, counts and device status, and `kill -TERM` stops it.
 
 `s360dev -s` shows the state of one or more devices, even while `s360dev` is running on them:
 

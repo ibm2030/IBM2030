@@ -176,7 +176,8 @@ int  hc_create_thread(TID *tid, void *(*fn)(void *), void *arg);
 #define read_socket(fd,b,n)     read((fd),(b),(n))
 #define write_socket(fd,b,n)    write((fd),(b),(n))
 
-#define hopen                   open
+/* Output files are created mode 0664, not the handlers' 0640 */
+#define hopen(path, flags, ...) open(path, flags, 0664)
 
 void logmsg(const char *fmt, ...) __attribute__((format(printf, 1, 2)));
 BYTE guest_to_host(BYTE c);             /* EBCDIC (CP037) to ISO-8859-1 */

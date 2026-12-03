@@ -2,8 +2,10 @@
  * s360dev - run a Hercules unit record device handler as a real device on
  * the IBM 2030 multiplexor channel, through the s360chan driver.
  *
- *   s360dev [-b] [-t usec] [-v] /dev/<name> <devtype> <file> [options...]
+ *   s360dev [-b | -m] [-c usec] [-t usec] [-v] /dev/<name> <devtype> <file> [options...]
  *   s360dev -s /dev/<name>...    show the device status and exit
+ *   s360dev -d                   list the device types and their speeds
+ *                                (also shown with no parameters)
  *
  * <devtype> picks the handler from Hercules (https://github.com/rbowler/spinhawk):
  *   1442 2501 2540R 3505   card reader   cardrdr.c   <file> = card deck(s)
@@ -14,9 +16,16 @@
  * device statement, e.g. "ascii", "ebcdic", "crlf", "eof", "noclear", "fcb=...".
  * Socket devices (sockdev) are not supported.
  *
- *   -b        Burst mode (default: Multiplex mode, one byte per selection)
- *   -t usec   byte transfer time in microseconds (default: the hardware's)
+ *   -b        Burst mode: stay connected for the whole transfer
+ *   -m        Multiplex mode: one byte per selection
+ *   -c usec   cycle time: the least time from the start of one Read or Write
+ *             command to the start of the next (0 = no limit)
+ *   -t usec   byte transfer time
  *   -v        log each command
+ *
+ * The default mode and times for each device type are in the devtypes table below. A
+ * Read or Write that arrives before the cycle time is up is accepted, but its
+ * data transfer waits. Sense and control commands are not delayed.
  *
  * Each command from the channel is passed to the handler's execute_ccw
  * function, as Hercules' channel would for a one-CCW channel program:
@@ -37,6 +46,8 @@
  * offer the whole buffer (the channel stops when its count runs out), and
  * every command is treated as unchained.
  *
+ * Output files are created mode 0664; an existing file keeps its mode.
+ *
  * SIGHUP closes and re-initialises the handler (re-opens the files);
  * SIGUSR1 logs the handler settings, counts and device status;
  * SIGINT or SIGTERM closes it and exits.
@@ -49,6 +60,8 @@
 
 #include <getopt.h>
 #include <sys/ioctl.h>
+#include <sys/stat.h>
+#include <time.h>
 
 #include "s360chan.h"
 
@@ -140,24 +153,84 @@ static int show_status(int argc, char **argv)
     return rc;
 }
 
-static DEVHND *handler_for(const char *type)
+/*
+ * Device types: handler, speed (both times in microseconds) and default mode.
+ *
+ * bytetime  between bytes of one command. An unbuffered reader sends each
+ *           column as it is read; a buffered device transfers at full speed
+ *           (1, the least the hardware can be set to).
+ * cycle     from the start of one Read or Write to the start of the next:
+ *           60,000,000 / cards or lines per minute.
+ * burst     Burst mode, for buffered devices. An unbuffered reader would hold
+ *           the channel for as long as the card takes to read.
+ */
+static const struct devtype {
+    const char *type;
+    DEVHND *hnd;
+    U32 bytetime;
+    U32 cycle;
+    BYTE burst;
+} devtypes[] = {
+    { "1442",  &cardrdr_device_hndinfo, 1875, 150000, 0 },   /*  400 cards/min */
+    { "2501",  &cardrdr_device_hndinfo, 1250, 100000, 0 },   /*  600 cards/min */
+    { "2540R", &cardrdr_device_hndinfo,    1,  60000, S360_START_BURST },   /* 1000 cards/min */
+    { "3505",  &cardrdr_device_hndinfo,    1,  75000, S360_START_BURST },   /*  800 cards/min */
+    { "2540P", &cardpch_device_hndinfo,    1, 200000, S360_START_BURST },   /*  300 cards/min */
+    { "3525",  &cardpch_device_hndinfo,    1, 200000, S360_START_BURST },   /*  300 cards/min */
+    { "1403",  &printer_device_hndinfo,    1, 100000, S360_START_BURST },   /*  600 lines/min */
+    { "3211",  &printer_device_hndinfo,    1,  30000, S360_START_BURST },   /* 2000 lines/min */
+};
+
+static const struct devtype *find_devtype(const char *type)
 {
-    static const struct { const char *type; DEVHND *hnd; } types[] = {
-        { "1442",  &cardrdr_device_hndinfo },
-        { "2501",  &cardrdr_device_hndinfo },
-        { "2540R", &cardrdr_device_hndinfo },
-        { "3505",  &cardrdr_device_hndinfo },
-        { "2540P", &cardpch_device_hndinfo },
-        { "3525",  &cardpch_device_hndinfo },
-        { "1403",  &printer_device_hndinfo },
-        { "3211",  &printer_device_hndinfo },
-    };
     size_t i;
 
-    for (i = 0; i < sizeof(types) / sizeof(types[0]); i++)
-        if (strcasecmp(type, types[i].type) == 0)
-            return types[i].hnd;
+    for (i = 0; i < sizeof(devtypes) / sizeof(devtypes[0]); i++)
+        if (strcasecmp(type, devtypes[i].type) == 0)
+            return &devtypes[i];
     return NULL;
+}
+
+/* s360dev -d: list the device types and their default speeds */
+static void print_devtypes(FILE *f)
+{
+    size_t i;
+
+    fprintf(f, "%-6s %-8s %10s %11s  %-9s  %s\n",
+            "Type", "Device", "Byte time", "Cycle time", "Mode", "Speed");
+    for (i = 0; i < sizeof(devtypes) / sizeof(devtypes[0]); i++) {
+        const struct devtype *t = &devtypes[i];
+        int printer = t->hnd == &printer_device_hndinfo;
+
+        fprintf(f, "%-6s %-8s %7u us %8u ms  %-9s  %u %s/min\n", t->type,
+                printer ? "printer" : t->hnd == &cardpch_device_hndinfo ? "punch" : "reader",
+                t->bytetime, t->cycle / 1000,
+                t->burst ? "burst" : "multiplex", 60000000 / t->cycle,
+                printer ? "lines" : "cards");
+    }
+}
+
+/*
+ * Wait until the device can start another cycle. Returns 1 if there was a wait
+ * (perhaps cut short by a signal), or 0 if the cycle starts now.
+ */
+static int wait_cycle(struct timespec *next, U32 cycle)
+{
+    struct timespec now;
+
+    clock_gettime(CLOCK_MONOTONIC, &now);
+    if (now.tv_sec < next->tv_sec
+        || (now.tv_sec == next->tv_sec && now.tv_nsec < next->tv_nsec)) {
+        clock_nanosleep(CLOCK_MONOTONIC, TIMER_ABSTIME, next, NULL);
+        return 1;
+    }
+    next->tv_sec = now.tv_sec + cycle / 1000000;
+    next->tv_nsec = now.tv_nsec + (cycle % 1000000) * 1000L;
+    if (next->tv_nsec >= 1000000000L) {
+        next->tv_sec++;
+        next->tv_nsec -= 1000000000L;
+    }
+    return 0;
 }
 
 /* Initialise the handler and allocate its buffer, as Hercules' attach does */
@@ -185,6 +258,12 @@ static int is_output(DEVHND *hnd, BYTE code)
     if ((code & 0x03) == 0x03 && hnd->immed)
         return !hnd->immed[code];
     return 0;
+}
+
+/* Read or Write: moves a card or prints a line, so takes a device cycle */
+static int is_cycle(BYTE code)
+{
+    return (code & 0x03) == 0x01 || (code & 0x03) == 0x02;
 }
 
 static int is_input(BYTE code)
@@ -219,17 +298,23 @@ int main(int argc, char **argv)
     struct s360_result res;
     struct sigaction sa;
     DEVBLK *dev;
+    const struct devtype *type;
     DEVHND *hnd;
     BYTE *iobuf, unitstat, more, prevcode = 0, burst = 0, flags;
     BYTE deferred = 0;          /* unit status to present on the next command */
     U16 residual, len;
-    unsigned long bytetime = 0;
+    U32 bytetime = 0, cycle = 0;
+    int cycle_set = 0, burst_set = 0;
+    struct timespec next_cycle = { 0, 0 };
     int fd, opt, ccwseq = 0, n, show = 0;
     unsigned long ncmds = 0, nin = 0, nout = 0, nuc = 0;
 
-    while ((opt = getopt(argc, argv, "+bst:v")) != -1) {
+    while ((opt = getopt(argc, argv, "+bc:dmst:v")) != -1) {
         switch (opt) {
-        case 'b': burst = S360_START_BURST; break;
+        case 'b': burst = S360_START_BURST; burst_set = 1; break;
+        case 'c': cycle = strtoul(optarg, NULL, 0); cycle_set = 1; break;
+        case 'd': print_devtypes(stdout); return 0;
+        case 'm': burst = 0; burst_set = 1; break;
         case 's': show = 1; break;
         case 't': bytetime = strtoul(optarg, NULL, 0); break;
         case 'v': verbose = 1; break;
@@ -240,26 +325,38 @@ int main(int argc, char **argv)
         return show_status(argc - optind, argv + optind);
     if (argc - optind < 3) {
 usage:
-        fprintf(stderr, "usage: %s [-b] [-t usec] [-v] /dev/<name> <devtype> <file> [options...]\n"
+        fprintf(stderr, "usage: %s [-b | -m] [-c usec] [-t usec] [-v] /dev/<name> <devtype> <file> [options...]\n"
                 "       %s -s /dev/<name>...\n"
+                "       %s -d\n"
                 "  devtype: 1442 2501 2540R 3505 (reader), 2540P 3525 (punch), 1403 3211 (printer)\n",
-                argv[0], argv[0]);
+                argv[0], argv[0], argv[0]);
+        if (argc == 1) {
+            fprintf(stderr, "\n");
+            print_devtypes(stderr);
+        }
         return 2;
     }
 
-    hnd = handler_for(argv[optind + 1]);
-    if (!hnd) {
+    type = find_devtype(argv[optind + 1]);
+    if (!type) {
         fprintf(stderr, "%s: unknown device type %s\n", argv[0], argv[optind + 1]);
         return 2;
     }
+    hnd = type->hnd;
+    if (!bytetime)
+        bytetime = type->bytetime;
+    if (!cycle_set)
+        cycle = type->cycle;
+    if (!burst_set)
+        burst = type->burst;
 
     fd = open(argv[optind], O_RDWR);
     if (fd < 0 || ioctl(fd, S360_GET_INFO, &info) < 0) {
         fprintf(stderr, "%s: %s: %s\n", argv[0], argv[optind], strerror(errno));
         return 1;
     }
-    if (bytetime && ioctl(fd, S360_SET_BYTETIME, &(U32){ bytetime }) < 0) {
-        fprintf(stderr, "%s: byte time %lu: %s\n", argv[0], bytetime, strerror(errno));
+    if (ioctl(fd, S360_SET_BYTETIME, &bytetime) < 0) {
+        fprintf(stderr, "%s: byte time %u: %s\n", argv[0], bytetime, strerror(errno));
         return 1;
     }
 
@@ -274,6 +371,8 @@ usage:
     if (init_device(dev, hnd, argc - optind - 2, argv + optind + 2) < 0)
         return 1;
 
+    umask(0002);                            /* output files are mode 0664 */
+
     memset(&sa, 0, sizeof(sa));
     sa.sa_handler = on_signal;              /* no SA_RESTART: ioctl returns EINTR */
     sigaction(SIGINT, &sa, NULL);
@@ -282,9 +381,11 @@ usage:
     sigaction(SIGUSR1, &sa, NULL);
     signal(SIGPIPE, SIG_IGN);               /* printer to a pipe */
 
-    logmsg("s360dev: %s device %02X (%s) as %s %s, %s mode, %u byte buffer\n",
+    logmsg("s360dev: %s device %02X (%s) as %s %s, %s mode, %u byte buffer, "
+           "byte time %u us, cycle time %u us\n",
            argv[optind], info.address, info.name, argv[optind + 1],
-           argv[optind + 2], burst ? "Burst" : "Multiplex", info.bufsize);
+           argv[optind + 2], burst ? "Burst" : "Multiplex", info.bufsize,
+           bytetime, cycle);
 
     while (!stop) {
         if (reload) {
@@ -331,6 +432,13 @@ usage:
             continue;
         }
         deferred = 0;
+
+        /*
+         * Too soon after the last Read or Write: wait, then fetch the command
+         * again, as a signal or a System Reset may have come in the meantime
+         */
+        if (is_cycle(code) && wait_cycle(&next_cycle, cycle))
+            continue;
 
         if (is_input(code)) {
             /* Handler first: data and status are known before the transfer */
