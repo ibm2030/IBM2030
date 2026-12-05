@@ -1,5 +1,5 @@
 /*
- * s360dev - run a Hercules unit record device handler as a real device on
+ * s360dev - run a Hercules unit record or tape device handler as a device on
  * the IBM 2030 multiplexor channel, through the s360chan driver.
  *
  *   s360dev [-b | -m] [-c usec] [-t usec] [-v] /dev/<name> <devtype> <file> [options...]
@@ -12,9 +12,16 @@
  *   2540P 3525             card punch    cardpch.c   <file> = output file
  *   1403 3211              printer       printer.c   <file> = output file
  *                                                           or "|command"
+ *   2400 2400-1 2400-2 2400-3 2400-4 2401 2415
+ *                          tape drive    tapedev.c   <file> = AWSTAPE file
  * <file> and [options...] are the handler's own arguments, as in a Hercules
  * device statement, e.g. "ascii", "ebcdic", "crlf", "eof", "noclear", "fcb=...".
  * Socket devices (sockdev) are not supported.
+ *
+ * Tape: each drive is a device of its own, with its own s360dev. The file must
+ * exist; an empty file is a blank tape. Options include "ro" (file protect)
+ * and "maxsize=<bytes>" (end of tape). Rewind Unload unloads the file; SIGHUP
+ * mounts it again. The longest block is the size of the device's buffer.
  *
  *   -b        Burst mode: stay connected for the whole transfer
  *   -m        Multiplex mode: one byte per selection
@@ -41,6 +48,9 @@
  *   error found after the operation ended.
  *
  *   Control (No-op, Space, Skip, Feed...): execute_ccw, then the status.
+ *
+ * Tape Write differs: file protect, not ready and end of tape are checked before
+ * the data is taken, so their status is presented with the Write itself.
  *
  * The device does not see the CCW count, flags or chaining: input commands
  * offer the whole buffer (the channel stops when its count runs out), and
@@ -161,6 +171,7 @@ static int show_status(int argc, char **argv)
  *           (1, the least the hardware can be set to).
  * cycle     from the start of one Read or Write to the start of the next:
  *           60,000,000 / cards or lines per minute.
+ *           0 for tape, where the byte time is the data rate.
  * burst     Burst mode, for buffered devices. An unbuffered reader would hold
  *           the channel for as long as the card takes to read.
  */
@@ -170,6 +181,7 @@ static const struct devtype {
     U32 bytetime;
     U32 cycle;
     BYTE burst;
+    BYTE track7;                /* 7-track tape (shown in the sense data) */
 } devtypes[] = {
     { "1442",  &cardrdr_device_hndinfo, 1875, 150000, 0 },   /*  400 cards/min */
     { "2501",  &cardrdr_device_hndinfo, 1250, 100000, 0 },   /*  600 cards/min */
@@ -179,6 +191,14 @@ static const struct devtype {
     { "3525",  &cardpch_device_hndinfo,    1, 200000, S360_START_BURST },   /*  300 cards/min */
     { "1403",  &printer_device_hndinfo,    1, 100000, S360_START_BURST },   /*  600 lines/min */
     { "3211",  &printer_device_hndinfo,    1,  30000, S360_START_BURST },   /* 2000 lines/min */
+    /* Tape. 2400-n are the OS/360 unit names for the 2400 series */
+    { "2400",   &tapedev_device_hndinfo, 33, 0, S360_START_BURST },     /* 9-track, 800 bpi */
+    { "2400-1", &tapedev_device_hndinfo, 33, 0, S360_START_BURST, 1 },  /* 7-track */
+    { "2400-2", &tapedev_device_hndinfo, 33, 0, S360_START_BURST, 1 },  /* 7-track, data conversion */
+    { "2400-3", &tapedev_device_hndinfo, 17, 0, S360_START_BURST },     /* 9-track, 1600 bpi */
+    { "2400-4", &tapedev_device_hndinfo, 17, 0, S360_START_BURST },     /* 9-track, 800/1600 bpi */
+    { "2401",   &tapedev_device_hndinfo, 33, 0, S360_START_BURST },     /* model 1 */
+    { "2415",   &tapedev_device_hndinfo, 67, 0, S360_START_BURST },     /* models 1-3 */
 };
 
 static const struct devtype *find_devtype(const char *type)
@@ -191,6 +211,11 @@ static const struct devtype *find_devtype(const char *type)
     return NULL;
 }
 
+static int is_tape(DEVHND *hnd)
+{
+    return hnd == &tapedev_device_hndinfo;
+}
+
 /* s360dev -d: list the device types and their default speeds */
 static void print_devtypes(FILE *f)
 {
@@ -200,13 +225,25 @@ static void print_devtypes(FILE *f)
             "Type", "Device", "Byte time", "Cycle time", "Mode", "Speed");
     for (i = 0; i < sizeof(devtypes) / sizeof(devtypes[0]); i++) {
         const struct devtype *t = &devtypes[i];
-        int printer = t->hnd == &printer_device_hndinfo;
+        const char *device = "reader", *unit = "cards/min";
+        U32 speed;
 
-        fprintf(f, "%-6s %-8s %7u us %8u ms  %-9s  %u %s/min\n", t->type,
-                printer ? "printer" : t->hnd == &cardpch_device_hndinfo ? "punch" : "reader",
-                t->bytetime, t->cycle / 1000,
-                t->burst ? "burst" : "multiplex", 60000000 / t->cycle,
-                printer ? "lines" : "cards");
+        if (is_tape(t->hnd)) {
+            device = "tape";
+            unit = "KB/s";
+            speed = (1000 + t->bytetime / 2) / t->bytetime;
+        } else {
+            speed = 60000000 / t->cycle;
+            if (t->hnd == &cardpch_device_hndinfo) {
+                device = "punch";
+            } else if (t->hnd == &printer_device_hndinfo) {
+                device = "printer";
+                unit = "lines/min";
+            }
+        }
+        fprintf(f, "%-6s %-8s %7u us %8u ms  %-9s  %u %s\n", t->type, device,
+                t->bytetime, t->cycle / 1000, t->burst ? "burst" : "multiplex",
+                speed, unit);
     }
 }
 
@@ -236,7 +273,14 @@ static int wait_cycle(struct timespec *next, U32 cycle)
 /* Initialise the handler and allocate its buffer, as Hercules' attach does */
 static int init_device(DEVBLK *dev, DEVHND *hnd, int argc, char **argv)
 {
-    if (hnd->init(dev, argc, argv) < 0)
+    char **args = calloc(argc + 1, sizeof(*args));
+    int i;
+
+    /* A copy each time: the tape handler changes its arguments, and they are
+       needed again for SIGHUP. Not freed, as a handler may keep them */
+    for (i = 0; args && i < argc; i++)
+        args[i] = strdup(argv[i]);
+    if (!args || hnd->init(dev, argc, args) < 0)
         return -1;
     free(dev->buf);
     dev->buf = calloc(1, dev->bufsize > 0 ? dev->bufsize : 1);
@@ -247,12 +291,21 @@ static int init_device(DEVBLK *dev, DEVHND *hnd, int argc, char **argv)
     return 0;
 }
 
+/* 2400 series commands that need special treatment */
+#define TAPE_WRITE          0x01
+#define TAPE_DIAG_MODE_SET  0x0B    /* not known to Hercules: no operation */
+#define TAPE_ERASE_GAP      0x17
+#define TAPE_REQUEST_TIE    0x1B    /* not known to Hercules: takes one byte */
+#define TAPE_SENSE_BYTES    6
+
 /*
  * Does the command carry data from the channel? Control commands do not,
  * except those the handler does not list as immediate (printer Load FCB).
  */
 static int is_output(DEVHND *hnd, BYTE code)
 {
+    if (is_tape(hnd))           /* Write and Request TIE are dealt with before this */
+        return 0;
     if ((code & 0x03) == 0x01)
         return 1;
     if ((code & 0x03) == 0x03 && hnd->immed)
@@ -263,12 +316,33 @@ static int is_output(DEVHND *hnd, BYTE code)
 /* Read or Write: moves a card or prints a line, so takes a device cycle */
 static int is_cycle(BYTE code)
 {
-    return (code & 0x03) == 0x01 || (code & 0x03) == 0x02;
+    return (code & 0x03) == 0x01 || (code & 0x03) == 0x02 || IS_CCW_RDBACK(code);
 }
 
 static int is_input(BYTE code)
 {
-    return (code & 0x03) == 0x02 || IS_CCW_SENSE(code);
+    return (code & 0x03) == 0x02 || IS_CCW_RDBACK(code) || IS_CCW_SENSE(code);
+}
+
+/* Make the handler's input data what a 2400 series drive sends */
+static void tape_input(const struct devtype *type, BYTE code, BYTE *buf, U16 len)
+{
+    U16 i;
+
+    if (IS_CCW_RDBACK(code)) {
+        /* Hercules gives the block in forward order; the tape is read from
+           its end, and the channel stores it at descending addresses */
+        for (i = 0; i < len / 2; i++) {
+            BYTE b = buf[i];
+            buf[i] = buf[len - 1 - i];
+            buf[len - 1 - i] = b;
+        }
+    } else if (IS_CCW_SENSE(code) && len == TAPE_SENSE_BYTES) {
+        /* Bytes 4 and 5 have 3410 flags, which mean something else here */
+        if (type->track7)
+            buf[1] |= 0x10;
+        buf[4] = buf[5] = 0;
+    }
 }
 
 /* Start the command and wait for it to end; returns the byte count or -1 */
@@ -302,7 +376,7 @@ int main(int argc, char **argv)
     DEVHND *hnd;
     BYTE *iobuf, unitstat, more, prevcode = 0, burst = 0, flags;
     BYTE deferred = 0;          /* unit status to present on the next command */
-    U16 residual, len;
+    U16 residual, len, full;
     U32 bytetime = 0, cycle = 0;
     int cycle_set = 0, burst_set = 0;
     struct timespec next_cycle = { 0, 0 };
@@ -328,7 +402,8 @@ usage:
         fprintf(stderr, "usage: %s [-b | -m] [-c usec] [-t usec] [-v] /dev/<name> <devtype> <file> [options...]\n"
                 "       %s -s /dev/<name>...\n"
                 "       %s -d\n"
-                "  devtype: 1442 2501 2540R 3505 (reader), 2540P 3525 (punch), 1403 3211 (printer)\n",
+                "  devtype: 1442 2501 2540R 3505 (reader), 2540P 3525 (punch), 1403 3211 (printer),\n"
+                "           2400 2400-1 2400-2 2400-3 2400-4 2401 2415 (tape)\n",
                 argv[0], argv[0], argv[0]);
         if (argc == 1) {
             fprintf(stderr, "\n");
@@ -366,8 +441,12 @@ usage:
         return 1;
     initialize_lock(&dev->lock);
     dev->devnum = info.address;
-    dev->typname = argv[optind + 1];
+    /* Hercules has no 2400 series; the 3410 accepts the same commands */
+    dev->typname = is_tape(hnd) ? "3410" : argv[optind + 1];
     dev->fd = -1;
+    /* The lock is held except while waiting for a command, which is when the
+       tape autoloader thread can mount the next tape */
+    obtain_lock(&dev->lock);
     if (init_device(dev, hnd, argc - optind - 2, argv + optind + 2) < 0)
         return 1;
 
@@ -406,7 +485,12 @@ usage:
             print_status(stderr, argv[optind], fd);
         }
 
-        if (ioctl(fd, S360_WAIT_COMMAND, &cmd) < 0) {
+        release_lock(&dev->lock);
+        n = ioctl(fd, S360_WAIT_COMMAND, &cmd);
+        opt = errno;
+        obtain_lock(&dev->lock);
+        if (n < 0) {
+            errno = opt;
             if (errno == EINTR)
                 continue;
             logmsg("s360dev: wait for command: %s\n", strerror(errno));
@@ -443,14 +527,57 @@ usage:
         if (is_input(code)) {
             /* Handler first: data and status are known before the transfer */
             U16 count = info.bufsize;
+            if (is_tape(hnd))       /* whole block, so that its length is known */
+                count = IS_CCW_SENSE(code) ? TAPE_SENSE_BYTES : 0xffff;
             residual = count;       /* as Hercules' channel: untouched = no data */
             hnd->exec(dev, code, 0, 0, count, prevcode, ccwseq, iobuf,
                       &more, &unitstat, &residual);
             len = residual <= count ? count - residual : 0;
+            if (is_tape(hnd)) {
+                if (unitstat & CSW_UX)      /* tape mark */
+                    len = 0;
+                tape_input(type, code, iobuf, len);
+            }
+            full = len;
+            if (len > info.bufsize)
+                len = info.bufsize;
             if (len && pwrite(fd, iobuf, len, 0) != len)
                 logmsg("s360dev: buffer write: %s\n", strerror(errno));
             n = run(fd, len, flags | S360_START_INPUT,
                     unitstat & ~(CSW_CE | CSW_DE), &res);
+            if (full > len && n == len && !(res.status & S360_STATUS_STOPPED)) {
+                logmsg("s360dev: %u byte block is longer than the %u byte buffer\n",
+                       full, info.bufsize);
+                memset(dev->sense, 0, sizeof(dev->sense));
+                dev->sense[0] = SENSE_OR;   /* data lost */
+                dev->sns_pending = 1;
+                deferred = CSW_UC;
+            }
+        } else if (is_tape(hnd) && code == TAPE_REQUEST_TIE) {
+            n = run(fd, 1, flags, 0, &res);
+        } else if (is_tape(hnd) && code == TAPE_WRITE) {
+            /* Erase Gap does nothing to an AWSTAPE file, but makes the checks
+               for a Write: ready, file protect (UC) and end of tape (UX) */
+            hnd->exec(dev, TAPE_ERASE_GAP, 0, 0, 0, prevcode, ccwseq, iobuf,
+                      &more, &unitstat, &residual);
+            unitstat &= ~(CSW_CE | CSW_DE);
+            n = run(fd, (unitstat & CSW_UC) ? 0 : info.bufsize, flags, unitstat, &res);
+            if (n > 0 && pread(fd, iobuf, n, 0) != n) {
+                logmsg("s360dev: buffer read: %s\n", strerror(errno));
+                n = 0;
+            }
+            if (n > 0) {            /* a zero length block would be a tape mark */
+                BYTE wrstat = 0;
+
+                if (n == info.bufsize && !(res.status & S360_STATUS_STOPPED))
+                    logmsg("s360dev: Write filled the %u byte buffer: "
+                           "the block may be cut short\n", info.bufsize);
+                hnd->exec(dev, code, 0, 0, (U16)n, prevcode, ccwseq, iobuf,
+                          &more, &wrstat, &residual);
+                deferred = wrstat & CSW_UC;     /* e.g. disk full */
+            }
+        } else if (is_tape(hnd) && code == TAPE_DIAG_MODE_SET) {
+            n = run(fd, 0, flags, 0, &res);
         } else if (is_output(hnd, code)) {
             /* Data first, then the handler */
             n = run(fd, info.bufsize, flags, 0, &res);

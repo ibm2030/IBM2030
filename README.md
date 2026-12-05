@@ -158,12 +158,12 @@ For example: `make EDF=/mnt/data/edf VITIS=/mnt/data/2026.2/Vitis`.
 `make` builds the image as follows:
 * `make check` runs first. It stops if the XSA, the EDF workspace or `sdtgen` is missing, or if a program in `utils` (`ls_dump.c`, `ms_dump.c`, `hdmi_tpg.c`, `chscope.c`) differs from its copy in `edf/meta-user`.
 * It copies `edf/meta-user` to `$EDF/sources/meta-user` (step 4). The repository copy is the master; files deleted from it are deleted from the workspace.
-* It copies everything in `utils` into the `s360-jobs` recipe in the workspace (step 4).
+* It copies `files`, `jobs` and `utils`, with their subdirectories, into the `s360-jobs` recipe in the workspace (step 4).
 * When the XSA changes, it runs `sdtgen` and `gen-machine-conf` (step 5). It uses `gen-machine-conf --force`, because without it a new XSA can leave the old Linux device tree in place. `--force` also appends another `MACHINE` block to `local.conf`, so the `Makefile` restores `local.conf` from a copy it takes first.
 * It adds the meta-user layer to the build, if it is not already there, and any missing step 6 lines to `local.conf`.
 * It runs `bitbake xilinx-bootbin core-image-minimal` (step 7), and links `zybo2030-sd.wic` in the repository to the `.wic` in the EDF deploy directory.
 
-Each step is redone only when its inputs change: the XSA, any file in `edf/meta-user`, or any file in `utils`. The record of what has been done is in `.make/`. `make clean` deletes it and the `zybo2030-sd.wic` link, but leaves the EDF build output alone.
+Each step is redone only when its inputs change: the XSA, any file in `edf/meta-user`, or any file in `files`, `jobs` or `utils`. The record of what has been done is in `.make/`. `make clean` deletes it and the `zybo2030-sd.wic` link, but leaves the EDF build output alone.
 
 `make sdcard` builds the image if needed, writes it to the card with `dd`, and grows the root partition to fill the card (step 8). It needs `sudo`. It refuses if `DEV` is not a whole disk that is removable or on USB. Without `CONFIRM=yes` it only shows the disk's size, model and mount points, so run it once without `CONFIRM` to check that `DEV` is the card.
 
@@ -171,8 +171,10 @@ Each step is redone only when its inputs change: the XSA, any file in `edf/meta-
 
 ```bash
 cp -r $REPO/edf/meta-user $EDF/sources/meta-user
-mkdir -p $EDF/sources/meta-user/recipes-apps/s360-jobs/files/jobs
-cp $REPO/utils/* $EDF/sources/meta-user/recipes-apps/s360-jobs/files/jobs/
+for d in files jobs utils; do
+    mkdir -p $EDF/sources/meta-user/recipes-apps/s360-jobs/files/$d
+    cp -r $REPO/$d/. $EDF/sources/meta-user/recipes-apps/s360-jobs/files/$d/
+done
 ```
 
 `edf/meta-user` holds:
@@ -180,7 +182,7 @@ cp $REPO/utils/* $EDF/sources/meta-user/recipes-apps/s360-jobs/files/jobs/
 * the `s360chan` driver for the channel peripherals (`PCH00D`, `PRT00C`, ...)
 * the `channel-scope` driver for the channel scope (`/dev/chscope`)
 * the `ls-dump`, `ms-dump`, `hdmi-tpg`, `s360dev` and `chscope` recipes
-* the `s360-jobs` recipe, which installs everything in `utils` in `/usr/share/s360/jobs` on the board: the sample DOS/360 jobs (source `.jcl`, punched object deck `.pch`, printer listing `.prt`), card reader input (`.in`), scripts (`.sh`, installed executable) and the program sources. These files are kept only in `utils`, so copy them into the recipe as shown above whenever they change.
+* the `s360-jobs` recipe, which installs the repository's `files`, `jobs` and `utils` directories, with their subdirectories, in `/usr/share/s360/files`, `/usr/share/s360/jobs` and `/usr/share/s360/utils` on the board: card, tape and disk files (`files/rdr`, `files/tape`, `files/dasd`, ...), the sample DOS/360 jobs (source `.jcl`, punched object deck `.pch`, printer listing `.prt`), scripts (`.sh`, installed executable) and the program sources. These files are kept only in the repository, so copy them into the recipe as shown above whenever they change. They are installed read-only: copy a tape or disk file to your home directory before writing to it.
 * the U-Boot and kernel configuration fragments
 * `system-user.dtsi`
 
@@ -288,15 +290,17 @@ sudo hdmi_tpg -s            # stop
 
 Each `channel_peripheral` block in the design is an I/O device on the Model 30 multiplexor channel. The `s360chan` driver makes each one a character device named after the block, for example `/dev/pch00d` and `/dev/prt00c`.
 `dmesg | grep s360chan` shows the device address, priority, buffer size and interrupt of each.
+A new block also needs an alias in `system-user.dtsi` (for example `tap080 = &TAP080;`), because the block names do not reach the Linux device tree. Without one, the device is named after its address, for example `/dev/s360-80`.
 The driver's interface is described in `edf/meta-user/recipes-modules/s360chan/files/s360chan.h`.
 
-`s360dev` gives a device its behaviour by running the card reader, card punch or printer handler from the Hercules emulator ([spinhawk](https://github.com/rbowler/spinhawk) `cardrdr.c`, `cardpch.c`, `printer.c`).
+`s360dev` gives a device its behaviour by running the card reader, card punch, printer or tape handler from the Hercules emulator ([spinhawk](https://github.com/rbowler/spinhawk) `cardrdr.c`, `cardpch.c`, `printer.c`, `tapedev.c`).
 It takes the device, the device type and the handler's arguments, as in a Hercules device statement:
 
 ```
 s360dev /dev/pch00d 2540P /home/amd-edf/punch.txt ascii         # card punch to an ASCII file
 s360dev /dev/prt00c 1403 /home/amd-edf/print.txt crlf           # printer
 s360dev /dev/rdr012 2540R /home/amd-edf/deck.txt ascii eof      # card reader (a block named RDR012)
+s360dev /dev/tap080 2401 /home/amd-edf/work.aws                 # tape drive (the TAP080 block)
 ```
 
 Each device type has a default mode (burst or multiplex) and two speeds: the time between the bytes of one command, and the cycle time, which is the least time from the start of one Read or Write command to the start of the next. They are in the `devtypes` table in `s360dev.c`, and `s360dev -d` (or `s360dev` with no parameters) lists them:
@@ -311,6 +315,9 @@ Each device type has a default mode (burst or multiplex) and two speeds: the tim
 | `3525` | punch | 1 µs | 200 ms | burst | 300 cards/min |
 | `1403` | printer | 1 µs | 100 ms | burst | 600 lines/min |
 | `3211` | printer | 1 µs | 30 ms | burst | 2000 lines/min |
+| `2400`, `2400-1`, `2400-2`, `2401` | tape | 33 µs | none | burst | 30 KB/s |
+| `2400-3`, `2400-4` | tape | 17 µs | none | burst | 59 KB/s |
+| `2415` | tape | 67 µs | none | burst | 15 KB/s |
 
 A byte time of 1 µs is the hardware's minimum, so the channel sets the actual rate. Sense and control commands (including printer Space and Skip) are not delayed.
 
@@ -332,6 +339,14 @@ The state line shows the hardware state machine, the in-tags the device is drivi
 
 A Write is passed to the handler after its data has been received, when the device has already ended the operation. If the handler then reports an error (for example, the output file cannot be written), the Unit Check is presented on the next command, with the sense bytes kept for a following Sense.
 Socket devices (`sockdev`) are not supported.
+
+**Tape.** The tape drives accept all the 2400-series commands (Read, Write, Read Backward, Sense, the spacing, rewind, erase and mode set commands) and use AWSTAPE files. `2400-1` to `2400-4` are the OS/360 unit names: 7-track, 7-track with data conversion, 1600 bpi and 800/1600 bpi.
+
+* Each drive needs its own `channel_peripheral` block and its own `s360dev`. The longest block is the block's `BUFFER_SIZE`, so set that to 8192 (the maximum).
+* The file must exist. For a blank tape, create an empty one: `touch work.aws`.
+* `ro` after the file name is file protect. `maxsize=<bytes>` sets the length of the tape, with the end-of-tape warning (Unit Exception on Write) `eotmargin=<bytes>` before it.
+* Rewind Unload unloads the file and leaves the drive not ready. `kill -HUP` mounts the same file name again; make the name a symbolic link to change tapes. The Model 30 gets no Device End interrupt when the drive becomes ready.
+* Mode Set commands are accepted but change nothing: 7-track data is kept as 8-bit bytes, and parity, translation and data conversion are not applied.
 
 #### Channel scope
 

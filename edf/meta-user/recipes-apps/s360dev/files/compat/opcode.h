@@ -1,1 +1,2 @@
-/* opcode.h - not needed by the device handlers (s360dev) */
+/* opcode.h - tapedev.h expects the device handler table from here (s360dev) */
+#include "devtype.h"

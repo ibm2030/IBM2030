@@ -1,5 +1,5 @@
 /*
- * hercompat.c - the Hercules functions used by the unit record device
+ * hercompat.c - the Hercules functions used by the unit record and tape device
  * handlers, for s360dev (see compat/hercules.h).
  */
 #include "hercules.h"
@@ -83,6 +83,18 @@ int hc_create_thread(TID *tid, void *(*fn)(void *), void *arg)
     rc = pthread_create(tid, &attr, fn, arg);
     pthread_attr_destroy(&attr);
     return rc;
+}
+
+/*
+ * A tape drive has become ready. A real drive presents Device End, but the
+ * channel_peripheral can only present Attention by itself, so do nothing: the
+ * next command finds the drive ready.
+ */
+int device_attention(DEVBLK *dev, BYTE unitstat)
+{
+    UNREFERENCED(dev);
+    UNREFERENCED(unitstat);
+    return 0;
 }
 
 /* Socket devices ("sockdev") are not supported by s360dev */

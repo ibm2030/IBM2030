@@ -3,8 +3,12 @@
 #define S360DEV_HSTDINC_H
 
 #define _GNU_SOURCE
+#ifndef _FILE_OFFSET_BITS
+#define _FILE_OFFSET_BITS 64    /* tape files; DEVBLK has off_t fields */
+#endif
 #include <assert.h>
 #include <ctype.h>
+#include <endian.h>
 #include <errno.h>
 #include <fcntl.h>
 #include <limits.h>

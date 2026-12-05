@@ -56,5 +56,6 @@
 		pch00d = &PCH00D;
 		prt00e = &PRT00E;
 		rdr00c = &RDR00C;
+		tap080 = &TAP080;
 	};
 };

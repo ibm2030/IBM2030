@@ -31,5 +31,6 @@ struct DEVHND {
 extern DEVHND cardrdr_device_hndinfo;
 extern DEVHND cardpch_device_hndinfo;
 extern DEVHND printer_device_hndinfo;
+extern DEVHND tapedev_device_hndinfo;
 
 #endif
