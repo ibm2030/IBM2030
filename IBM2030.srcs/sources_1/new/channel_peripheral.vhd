@@ -284,6 +284,8 @@ signal sync1, sync2 : std_logic_vector(13 downto 0) := (others => '0');
 attribute ASYNC_REG : string;
 attribute ASYNC_REG of sync1 : signal is "TRUE";
 attribute ASYNC_REG of sync2 : signal is "TRUE";
+-- The tags pass through one more stage than Bus Out (see SYNC)
+signal tags3 : std_logic_vector(13 downto 9) := (others => '0');
 signal adr_out_s, cmd_out_s, srv_out_s, opl_out_s, sel_point_s : std_logic;
 signal bus_out_s : std_logic_vector(8 downto 0);
 signal adr_out_d : std_logic := '0';
@@ -631,6 +633,13 @@ end process;
 --
 -- All channel inputs are synchronised to s_axi_aclk, which also runs this state
 -- machine; the CPU must hold each Bus Out value stable while its tag is up.
+--
+-- The CPU sets Bus Out and raises Address Out, Command Out or Service Out on the
+-- same sysclk edge (Bus Out is cleared at T1 and set at T2, with the tag). The
+-- clocks are unrelated, so sync1 can catch the tag up while some Bus Out bits
+-- are still 0: a byte with bits missing. So the tags take one more stage than
+-- Bus Out: when a tag is first seen up, Bus Out was sampled a whole s_axi_aclk
+-- cycle after the edge that changed it.
 
 -- Synchronise the outbound tags and bus
 SYNC: process (s_axi_aclk)
@@ -638,14 +647,15 @@ begin
     if rising_edge(s_axi_aclk) then
         sync1 <= sel_point & CPU_OPL_OUT & CPU_SRV_OUT & CPU_CMD_OUT & CPU_ADR_OUT & CPU_BUS_OUT;
         sync2 <= sync1;
+        tags3 <= sync2(13 downto 9);
     end if;
 end process;
 bus_out_s   <= sync2(8 downto 0);
-adr_out_s   <= sync2(9);
-cmd_out_s   <= sync2(10);
-srv_out_s   <= sync2(11);
-opl_out_s   <= sync2(12);
-sel_point_s <= sync2(13);
+adr_out_s   <= tags3(9);
+cmd_out_s   <= tags3(10);
+srv_out_s   <= tags3(11);
+opl_out_s   <= tags3(12);
+sel_point_s <= tags3(13);
 
 -- Select interception point, and passing select on when not taking it
 HIGH_PRIORITY_SELECT: if HIGH_PRIORITY generate
