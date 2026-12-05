@@ -39,11 +39,14 @@ LAYER_FILES := $(shell find $(LAYER) -type f)
 # Programs kept in both utils/ and the layer (README step 4)
 SHARED_SOURCES := ls_dump ms_dump hdmi_tpg chscope
 
-# Everything in utils/ is installed in /usr/share/s360/jobs by the s360-jobs
-# recipe: jobs (.jcl, .pch, .prt), card input, scripts and program sources.
-# utils/ is the only copy; it is copied into the workspace layer (README step 4)
-JOBS       := $(filter-out %~,$(wildcard $(CURDIR)/utils/*))
-JOBS_DIR   := $(EDF_LAYER)/recipes-apps/s360-jobs/files/jobs
+# files/, jobs/ and utils/ are installed, with their subdirectories, in
+# /usr/share/s360/files, /usr/share/s360/jobs and /usr/share/s360/utils by the
+# s360-jobs recipe. They are the only copies; they are copied into the workspace
+# layer (README step 4). SHARE_FILES lists the directories too, so that a
+# deleted file is noticed
+SHARE_DIRS  := files jobs utils
+SHARE_FILES := $(shell find $(addprefix $(CURDIR)/,$(SHARE_DIRS)) -not -name '*~' 2>/dev/null)
+SHARE_DEST  := $(EDF_LAYER)/recipes-apps/s360-jobs/files
 
 # Lines the build needs in conf/local.conf (README step 6)
 LOCAL_CONF_LINES := \
@@ -79,12 +82,13 @@ check:
 # --- Step 4: project layer ----------------------------------------------------
 
 # Copy edf/meta-user into the EDF workspace (the repo copy is the master), then
-# utils/ into the s360-jobs recipe. $(CURDIR)/utils is also a prerequisite so
-# that a file deleted from utils/ is deleted from the image
-$(STAMPS)/layer: $(LAYER_FILES) $(JOBS) $(CURDIR)/utils | $(STAMPS) check
+# files/, jobs/ and utils/ into the s360-jobs recipe
+$(STAMPS)/layer: $(LAYER_FILES) $(SHARE_FILES) | $(STAMPS) check
 	rsync -a --delete $(LAYER)/ $(EDF_LAYER)/
-	mkdir -p $(JOBS_DIR)
-	rsync -a --delete --exclude='*~' $(CURDIR)/utils/ $(JOBS_DIR)/
+	for d in $(SHARE_DIRS); do \
+	    mkdir -p $(SHARE_DEST)/$$d; \
+	    if test -d $(CURDIR)/$$d; then rsync -a --delete --exclude='*~' $(CURDIR)/$$d/ $(SHARE_DEST)/$$d/; fi; \
+	done
 	@touch $@
 
 # --- Step 5: machine from the XSA ---------------------------------------------
