@@ -7,8 +7,14 @@
  * Zybo Z7 Realtek RTL8211E PHY on GEM0 (as in the kernel's zynq-zybo-z7.dts).
  * Without a phy-handle macb scans all 32 MDIO addresses, which delayed boot
  * by about 38 s.
+ *
+ * The board has no MAC address of its own, so without local-mac-address the
+ * kernel picks a random one at each boot. This one is locally administered
+ * (bit 1 of the first byte set, bit 0 clear): change it if two boards share
+ * a network.
  */
 &gem0 {
+	local-mac-address = [c6 42 e9 94 69 e2];
 	phy-handle = <&ethernet_phy>;
 
 	ethernet_phy: ethernet-phy@0 {
