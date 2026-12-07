@@ -5574,11 +5574,11 @@
           "processing_system7_0/M_AXI_GP0_ACLK",
           "rst_ps7_0_50M/slowest_sync_clk",
           "smartconnect_0/aclk",
+          "SCOPE/s_axi_aclk",
+          "TAP080/s_axi_aclk",
           "PCH00D/s_axi_aclk",
           "PRT00E/s_axi_aclk",
-          "RDR00C/s_axi_aclk",
-          "SCOPE/s_axi_aclk",
-          "TAP080/s_axi_aclk"
+          "RDR00C/s_axi_aclk"
         ]
       },
       "processing_system7_0_FCLK_RESET0_N": {
@@ -5607,11 +5607,11 @@
       "rst_ps7_0_50M_peripheral_aresetn": {
         "ports": [
           "rst_ps7_0_50M/peripheral_aresetn",
+          "SCOPE/s_axi_aresetn",
+          "TAP080/s_axi_aresetn",
           "PCH00D/s_axi_aresetn",
           "PRT00E/s_axi_aresetn",
-          "RDR00C/s_axi_aresetn",
-          "SCOPE/s_axi_aresetn",
-          "TAP080/s_axi_aresetn"
+          "RDR00C/s_axi_aresetn"
         ]
       },
       "serialRx_1": {

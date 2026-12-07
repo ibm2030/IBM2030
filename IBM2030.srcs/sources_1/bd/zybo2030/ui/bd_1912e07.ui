@@ -58,6 +58,7 @@ preplace netloc Net 1 5 3 1710J 80 N 80 2470
 preplace netloc PCH00D_irq 1 0 5 -160 -240 NJ -240 NJ -240 NJ -240 1330J
 preplace netloc PRT00C_irq 1 0 6 -150 -230 NJ -230 NJ -230 NJ -230 NJ -230 1710
 preplace netloc RDR_00C_irq 1 0 7 -140 -220 NJ -220 NJ -220 NJ -220 NJ -220 NJ -220 2130
+preplace netloc TAP080_irq 1 0 4 -130 -190 NJ -190 NJ -190 930
 preplace netloc clk_wiz_0_clk_out1 1 1 5 100 550 580 890 1000 890 1370 800 1860J
 preplace netloc clk_wiz_0_clk_out2 1 1 4 70 560 N 560 N 560 1330
 preplace netloc clk_wiz_0_clk_out3 1 1 4 80 570 N 570 N 570 1390
@@ -94,7 +95,6 @@ preplace netloc v_axi4s_vid_out_0_vtg_ce 1 1 5 120 820 510J 930 NJ 930 1380J 820
 preplace netloc v_tc_0_fsync_out 1 2 1 500 830n
 preplace netloc v_tpg_0_fid 1 3 2 930 880 1340J
 preplace netloc xlconcat_0_dout 1 1 1 N -60
-preplace netloc TAP080_irq 1 0 4 -130 -190 NJ -190 NJ -190 930
 preplace netloc PCH00D_CHAN 1 4 1 1340 -110n
 preplace netloc PRT00E_CHAN 1 5 1 1720 -110n
 preplace netloc RDR_00C_CHAN 1 6 1 N -90
