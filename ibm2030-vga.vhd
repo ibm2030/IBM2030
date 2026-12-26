@@ -176,8 +176,8 @@ constant	screen : screenType :=
  " P84218421 P84218421  cde  fg   ",
  "   B REG     A REG    h i  jkl  ",
  " P84218421 P84218421  mno  pqr  ",
- "A****B****C****D****            ",
- "           F****G****H****J**** "
+ "                       LTWMS    ",
+ "                       *****    "
  );
 
 -- Screen layout in terms of signals, 0 for fixed characters
@@ -230,8 +230,8 @@ constant indLayout : screenIndicators :=
 		 22=>212,23=>213,24=>214, -- Stat
 		 27=>215,28=>216,29=>217, -- Chks
 		 others=>0),
-  22=>(1=>218,2=>219,3=>220,4=>221,6=>222,7=>223,8=>224,9=>225,11=>226,12=>227,13=>228,14=>229,16=>230,17=>231,18=>232,19=>233,others=>0),
-  23=>(12=>234,13=>235,14=>236,15=>237,17=>238,18=>239,19=>240,20=>241,22=>242,23=>243,24=>244,25=>245,27=>246,28=>247,29=>248,30=>249,others=>0),
+  22=>(others=>0),
+  23=>(23=>254,24=>253,25=>252,26=>251,27=>250,others=>0),
   others=>(others => 0));
 
 -- To convert ASCII to the internal 6-bit representation...
