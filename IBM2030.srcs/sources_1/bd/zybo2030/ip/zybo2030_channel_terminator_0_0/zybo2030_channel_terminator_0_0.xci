@@ -2,7 +2,7 @@
   "schema": "xilinx.com:schema:json_instance:1.0",
   "ip_inst": {
     "xci_name": "zybo2030_channel_terminator_0_0",
-    "cell_name": "channel_terminator_0",
+    "cell_name": "Channel_Chain/channel_terminator_0",
     "component_reference": "xilinx.com:module_ref:channel_terminator:1.0",
     "ip_revision": "1",
     "gen_directory": "../../../../../../IBM2030.gen/sources_1/bd/zybo2030/ip/zybo2030_channel_terminator_0_0",
@@ -85,5 +85,5 @@
       }
     }
   },
-  "checksum": "66383d89"
+  "checksum": "2bb737c0"
 }

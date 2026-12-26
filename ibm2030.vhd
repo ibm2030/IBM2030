@@ -133,6 +133,21 @@ entity ibm2030 is
             MPX_ADR_IN, MPX_STA_IN, MPX_SRV_IN, MPX_OPL_IN, MPX_SEL_IN,
             MPX_REQ_IN, MPX_MTR_IN : in std_logic;
 
+            -- Front panel switches from the Processor System (panel_switch_regs).
+            -- Each is ORed with the same switch on the MAX7318 panel, so zero (or
+            -- leaving the port open) has no effect. Bits, as in panel_switch_regs:
+            --   0 Power Off, 1 Interrupt, 2 Start, 3 Set IC, 4 Check Reset,
+            --   5 Stop, 6 Interrupt Timer, 7 Store, 8 Lamp Test, 9 Display,
+            --   13-10 A, 17-14 B, 21-18 C, 25-22 D, 30-26 E, 34-31 F, 38-35 G,
+            --   42-39 H, 46-43 J, 48-47 Rate, 51-49 Check, 55-52 Address Compare,
+            --   57-56 ROS Control, 58 Load, 59 System Reset, 60 ROAR Reset
+            -- The codes of the encoded switches are described in ibm2030-switches.vhd.
+            PANEL_SWITCHES : in std_logic_vector(60 downto 0) := (others => '0');
+            -- The switch settings in use, in the same bits and codes: each switch
+            -- from the panel, the board buttons and PANEL_SWITCHES together. To
+            -- the PANEL_SWITCH_STATE input of panel_switch_regs.
+            PANEL_SWITCH_STATE : out std_logic_vector(60 downto 0);
+
 			-- 125Mhz, fastest clock
 			sysclk : in std_logic;  -- K17
 			-- 50MHz clock
@@ -649,6 +664,35 @@ MPX_CLK_OUT <= sMPX_TAGS_O.CLK_OUT;
 --		RawSw_Chk_Disable => ma2_db3,
 		sw => sw,
 		pb => pb,
+
+		-- Switches from the Processor System
+		Ext_PowerOff => PANEL_SWITCHES(0),
+		Ext_Interrupt => PANEL_SWITCHES(1),
+		Ext_Start => PANEL_SWITCHES(2),
+		Ext_SetIC => PANEL_SWITCHES(3),
+		Ext_CheckReset => PANEL_SWITCHES(4),
+		Ext_Stop => PANEL_SWITCHES(5),
+		Ext_IntTmr => PANEL_SWITCHES(6),
+		Ext_Store => PANEL_SWITCHES(7),
+		Ext_LampTest => PANEL_SWITCHES(8),
+		Ext_Display => PANEL_SWITCHES(9),
+		Ext_SwA => PANEL_SWITCHES(13 downto 10),
+		Ext_SwB => PANEL_SWITCHES(17 downto 14),
+		Ext_SwC => PANEL_SWITCHES(21 downto 18),
+		Ext_SwD => PANEL_SWITCHES(25 downto 22),
+		Ext_SwE => PANEL_SWITCHES(30 downto 26),
+		Ext_SwF => PANEL_SWITCHES(34 downto 31),
+		Ext_SwG => PANEL_SWITCHES(38 downto 35),
+		Ext_SwH => PANEL_SWITCHES(42 downto 39),
+		Ext_SwJ => PANEL_SWITCHES(46 downto 43),
+		Ext_Rate => PANEL_SWITCHES(48 downto 47),
+		Ext_Chk => PANEL_SWITCHES(51 downto 49),
+		Ext_AC => PANEL_SWITCHES(55 downto 52),
+		Ext_Proc => PANEL_SWITCHES(57 downto 56),
+		Ext_Load => PANEL_SWITCHES(58),
+		Ext_SystemReset => PANEL_SWITCHES(59),
+		Ext_RoarReset => PANEL_SWITCHES(60),
+		Sw_State => PANEL_SWITCH_STATE,
 
       -- Switches fed to CPU
 		SwA => SW_A, SwAP => SW_AP,

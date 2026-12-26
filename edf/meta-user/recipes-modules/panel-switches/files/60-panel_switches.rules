@@ -1,0 +1,4 @@
+# The front panel switches (/dev/Sw_Start, /dev/SwA, ...), from panel_switches.
+# Read and write for every user. The driver asks for mode 0666 itself, but udev
+# resets a node that has no MODE rule to 0600.
+SUBSYSTEM=="misc", DRIVERS=="panel_switches", MODE="0666"

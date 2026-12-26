@@ -97,6 +97,8 @@
         "MPX_SEL_IN": [ { "direction": "in", "driver_value": "0" } ],
         "MPX_REQ_IN": [ { "direction": "in", "driver_value": "0" } ],
         "MPX_MTR_IN": [ { "direction": "in", "driver_value": "0" } ],
+        "PANEL_SWITCHES": [ { "direction": "in", "size_left": "60", "size_right": "0", "driver_value": "0" } ],
+        "PANEL_SWITCH_STATE": [ { "direction": "out", "size_left": "60", "size_right": "0" } ],
         "sysclk": [ { "direction": "in" } ],
         "clk50M": [ { "direction": "in" } ],
         "clk40M": [ { "direction": "in" } ]
@@ -210,5 +212,5 @@
       }
     }
   },
-  "checksum": "588f97e4"
+  "checksum": "af1e3dd2"
 }

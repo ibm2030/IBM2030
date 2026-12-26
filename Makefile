@@ -37,7 +37,7 @@ SD_IMAGE   := $(CURDIR)/zybo2030-sd.wic
 LAYER_FILES := $(shell find $(LAYER) -type f)
 
 # Programs kept in both utils/ and the layer (README step 4)
-SHARED_SOURCES := ls_dump ms_dump hdmi_tpg chscope
+SHARED_SOURCES := ls_dump ms_dump hdmi_tpg chscope panelsw
 
 # files/, jobs/ and utils/ are installed, with their subdirectories, in
 # /usr/share/s360/files, /usr/share/s360/jobs and /usr/share/s360/utils by the
@@ -51,6 +51,8 @@ SHARE_DEST  := $(EDF_LAYER)/recipes-apps/s360-jobs/files
 # Lines the build needs in conf/local.conf (README step 6)
 LOCAL_CONF_LINES := \
 	'IMAGE_INSTALL:append = " axibram ls-dump ms-dump hdmi-tpg s360chan s360dev chscope channel-scope s360-jobs"' \
+	'IMAGE_INSTALL:append = " panel-switches"' \
+	'IMAGE_INSTALL:append = " panelsw"' \
 	'IMAGE_FSTYPES:append = " wic"' \
 	'ROOT_PARTNUM:pn-u-boot-xlnx-scr = "2"' \
 	'DEFAULT_UBOOT_XLNX_BOOT_SCR:pn-u-boot-xlnx-scr = "xilinx-default-sd.cmd"'

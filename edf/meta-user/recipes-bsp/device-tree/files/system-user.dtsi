@@ -57,11 +57,12 @@
 		 * Channel peripherals: /dev/<alias> via the s360chan kernel module.
 		 * The block names (the labels) do not reach the Linux device tree,
 		 * so each block needs an alias here. Keep in step with the block
-		 * design: a label that no longer exists stops the build.
+		 * design: a label that no longer exists stops the build. Blocks in
+		 * the Channel_Chain hierarchy get labels with its name in front.
 		 */
-		pch00d = &PCH00D;
-		prt00e = &PRT00E;
-		rdr00c = &RDR00C;
-		tap080 = &TAP080;
+		pch00d = &Channel_Chain_PCH00D;
+		prt00e = &Channel_Chain_PRT00E;
+		rdr00c = &Channel_Chain_RDR00C;
+		tap080 = &Channel_Chain_TAP080;
 	};
 };

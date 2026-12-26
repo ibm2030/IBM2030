@@ -223,7 +223,7 @@
                 "MI": "M_AXI_GP0",
                 "MS": "SEG_PCH00D_reg0",
                 "MV": "xilinx.com:ip:processing_system7:5.5",
-                "SX": "/PCH00D",
+                "SX": "/Channel_Chain/PCH00D",
                 "SI": "S_AXI",
                 "SS": "reg0",
                 "SV": "xilinx.com:module_ref:channel_peripheral:1.0",
@@ -241,7 +241,7 @@
                 "MI": "M_AXI_GP0",
                 "MS": "SEG_PRT00C_reg0",
                 "MV": "xilinx.com:ip:processing_system7:5.5",
-                "SX": "/PRT00E",
+                "SX": "/Channel_Chain/PRT00E",
                 "SI": "S_AXI",
                 "SS": "reg0",
                 "SV": "xilinx.com:module_ref:channel_peripheral:1.0",
@@ -259,7 +259,7 @@
                 "MI": "M_AXI_GP0",
                 "MS": "SEG_RDR00C_reg0",
                 "MV": "xilinx.com:ip:processing_system7:5.5",
-                "SX": "/RDR00C",
+                "SX": "/Channel_Chain/RDR00C",
                 "SI": "S_AXI",
                 "SS": "reg0",
                 "SV": "xilinx.com:module_ref:channel_peripheral:1.0",
@@ -277,7 +277,7 @@
                 "MI": "M_AXI_GP0",
                 "MS": "SEG_TAP080_reg0",
                 "MV": "xilinx.com:ip:processing_system7:5.5",
-                "SX": "/TAP080",
+                "SX": "/Channel_Chain/TAP080",
                 "SI": "S_AXI",
                 "SS": "reg0",
                 "SV": "xilinx.com:module_ref:channel_peripheral:1.0",
@@ -304,6 +304,24 @@
             },
             "V9": {
                 "VT": "AC",
+                "BA": "0x40021000",
+                "HA": "0x40021FFF",
+                "BP": "C_BASEADDR",
+                "HP": "C_HIGHADDR",
+                "MA": "Data",
+                "MX": "/processing_system7_0",
+                "MI": "M_AXI_GP0",
+                "MS": "SEG_SWITCHES_reg0",
+                "MV": "xilinx.com:ip:processing_system7:5.5",
+                "SX": "/SWITCHES",
+                "SI": "S_AXI",
+                "SS": "reg0",
+                "SV": "xilinx.com:module_ref:panel_switch_regs:1.0",
+                "TM": "both",
+                "TU": "register"
+            },
+            "V10": {
+                "VT": "AC",
                 "BA": "0x40040000",
                 "HA": "0x4005FFFF",
                 "BP": "C_BASEADDR",
@@ -313,14 +331,14 @@
                 "MI": "M_AXI_GP0",
                 "MS": "SEG_SCOPE_reg0",
                 "MV": "xilinx.com:ip:processing_system7:5.5",
-                "SX": "/SCOPE",
+                "SX": "/Channel_Chain/SCOPE",
                 "SI": "S_AXI",
                 "SS": "reg0",
                 "SV": "xilinx.com:module_ref:channel_scope:1.0",
                 "TM": "both",
                 "TU": "register"
             },
-            "V10": {
+            "V11": {
                 "VT": "AC",
                 "BA": "0x43C10000",
                 "HA": "0x43C1FFFF",
@@ -385,6 +403,11 @@
             },
             {
                 "src": "V10",
+                "trg": "V2",
+                "EH": "2"
+            },
+            {
+                "src": "V11",
                 "trg": "V2",
                 "EH": "2"
             }

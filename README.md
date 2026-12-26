@@ -156,7 +156,7 @@ The settings can be given on the command line or in the environment:
 For example: `make EDF=/mnt/data/edf VITIS=/mnt/data/2026.2/Vitis`.
 
 `make` builds the image as follows:
-* `make check` runs first. It stops if the XSA, the EDF workspace or `sdtgen` is missing, or if a program in `utils` (`ls_dump.c`, `ms_dump.c`, `hdmi_tpg.c`, `chscope.c`) differs from its copy in `edf/meta-user`.
+* `make check` runs first. It stops if the XSA, the EDF workspace or `sdtgen` is missing, or if a program in `utils` (`ls_dump.c`, `ms_dump.c`, `hdmi_tpg.c`, `chscope.c`, `panelsw.c`) differs from its copy in `edf/meta-user`.
 * It copies `edf/meta-user` to `$EDF/sources/meta-user` (step 4). The repository copy is the master; files deleted from it are deleted from the workspace.
 * It copies `files`, `jobs` and `utils`, with their subdirectories, into the `s360-jobs` recipe in the workspace (step 4).
 * When the XSA changes, it runs `sdtgen` and `gen-machine-conf` (step 5). It uses `gen-machine-conf --force`, because without it a new XSA can leave the old Linux device tree in place. `--force` also appends another `MACHINE` block to `local.conf`, so the `Makefile` restores `local.conf` from a copy it takes first.
@@ -181,7 +181,8 @@ done
 * the `axibram` driver
 * the `s360chan` driver for the channel peripherals (`PCH00D`, `PRT00C`, ...)
 * the `channel-scope` driver for the channel scope (`/dev/chscope`)
-* the `ls-dump`, `ms-dump`, `hdmi-tpg`, `s360dev` and `chscope` recipes
+* the `panel-switches` driver for the front panel switches (`/dev/Sw_Start`, `/dev/SwA`, ...)
+* the `ls-dump`, `ms-dump`, `hdmi-tpg`, `s360dev`, `chscope` and `panelsw` recipes
 * the `s360-jobs` recipe, which installs the repository's `files`, `jobs` and `utils` directories, with their subdirectories, in `/usr/share/s360/files`, `/usr/share/s360/jobs` and `/usr/share/s360/utils` on the board: card, tape and disk files (`files/rdr`, `files/tape`, `files/dasd`, ...), the sample DOS/360 jobs (source `.jcl`, punched object deck `.pch`, printer listing `.prt`), scripts (`.sh`, installed executable) and the program sources. These files are kept only in the repository, so copy them into the recipe as shown above whenever they change. They are installed read-only: copy a tape or disk file to your home directory before writing to it.
 * the U-Boot and kernel configuration fragments
 * `system-user.dtsi`
@@ -216,6 +217,8 @@ Edit `$EDF/build/conf/local.conf` and add these lines at the end. If `gen-machin
 ```
 MACHINE = "zybo2030"
 IMAGE_INSTALL:append = " axibram ls-dump ms-dump hdmi-tpg s360chan s360dev chscope channel-scope s360-jobs"
+IMAGE_INSTALL:append = " panel-switches"
+IMAGE_INSTALL:append = " panelsw"
 IMAGE_FSTYPES:append = " wic"
 ROOT_PARTNUM:pn-u-boot-xlnx-scr = "2"
 DEFAULT_UBOOT_XLNX_BOOT_SCR:pn-u-boot-xlnx-scr = "xilinx-default-sd.cmd"
@@ -290,7 +293,7 @@ sudo hdmi_tpg -s            # stop
 
 Each `channel_peripheral` block in the design is an I/O device on the Model 30 multiplexor channel. The `s360chan` driver makes each one a character device named after the block, for example `/dev/pch00d` and `/dev/prt00c`.
 `dmesg | grep s360chan` shows the device address, priority, buffer size and interrupt of each.
-A new block also needs an alias in `system-user.dtsi` (for example `tap080 = &TAP080;`), because the block names do not reach the Linux device tree. Without one, the device is named after its address, for example `/dev/s360-80`.
+A new block also needs an alias in `system-user.dtsi` (for example `tap080 = &Channel_Chain_TAP080;`), because the block names do not reach the Linux device tree. A block inside a hierarchy, such as `Channel_Chain`, is labelled with the hierarchy's name in front. Without one, the device is named after its address, for example `/dev/s360-80`.
 The driver's interface is described in `edf/meta-user/recipes-modules/s360chan/files/s360chan.h`.
 
 `s360dev` gives a device its behaviour by running the card reader, card punch, printer or tape handler from the Hercules emulator ([spinhawk](https://github.com/rbowler/spinhawk) `cardrdr.c`, `cardpch.c`, `printer.c`, `tapedev.c`).
@@ -347,6 +350,48 @@ Socket devices (`sockdev`) are not supported.
 * `ro` after the file name is file protect. `maxsize=<bytes>` sets the length of the tape, with the end-of-tape warning (Unit Exception on Write) `eotmargin=<bytes>` before it.
 * Rewind Unload unloads the file and leaves the drive not ready. `kill -HUP` mounts the same file name again; make the name a symbolic link to change tapes. The Model 30 gets no Device End interrupt when the drive becomes ready.
 * Mode Set commands are accepted but change nothing: 7-track data is kept as 8-bit bytes, and parity, translation and data conversion are not applied.
+
+#### Front panel switches
+
+The `panel_switch_regs` block holds a register for each of these front panel switches. The `panel-switches` driver makes each one a device:
+
+| Device | Switch | Values |
+|---|---|---|
+| `/dev/Sw_PowerOff`, `/dev/Sw_Interrupt`, `/dev/Sw_Load`, `/dev/Sw_SystemReset`, `/dev/Sw_RoarReset`, `/dev/Sw_Start`, `/dev/Sw_SetIC`, `/dev/Sw_CheckReset`, `/dev/Sw_Stop`, `/dev/Sw_IntTmr`, `/dev/Sw_Store`, `/dev/Sw_LampTest`, `/dev/Sw_Display` | pushbuttons and toggles | `On`, `Off`, `1`, `0`, or `Press` (on for 100 ms, then off) |
+| `/dev/SwA` to `/dev/SwD`, `/dev/SwF` to `/dev/SwJ` | hex rotaries | `0`-`9`, `A`-`F`, or a string of them: the first digit sets this switch and the rest set the following ones, in the order A B C D F G H J (E is skipped). `89AB` written to `/dev/SwA` sets A to D, and `89AB1234` sets A to J. A string longer than the switches left, or not all hex, is refused and changes nothing. |
+| `/dev/SwE` | E selector, all three rings | `MS`, `LS` (or `AS`); inner `I` `J` `U` `V` `L` `T` `D` `R` `S` `G` `H` `FI` `FT`; outer `GS` `GT` `GUV` (or `GCD`) `HS` `HT` `HUV` (or `HCD`) `Q` `C` `F` `TT` `TI` `JI`; or the position number `0`-`26` in decimal, in that order |
+| `/dev/Sw_Rate` | Rate | `Process`, `InstructionStep`, `SingleCycle`, or `0`-`2` |
+| `/dev/Sw_Chk` | Check Control | `Process`, `Diagnostic`, `Disable`, `Stop`, `Restart`, or `0`-`4` |
+| `/dev/Sw_AC` | Address Compare | `Process`, `SARDelayedStop`, `SARStop`, `SARRestart`, `ROARResetStoreBypass`, `ROARReset`, `ROARResetWithoutReset`, `EarlyROARStop`, `ROARStop`, `ROARSync`, or `0`-`9` |
+| `/dev/Sw_Proc` | ROS Control | `Process`, `InhibitCFStop`, `Scan`, or `0`-`2` |
+
+Values are not case sensitive, and spaces, `_` and `-` in them are ignored. Any start of a name that fits only one position will do: `s` or `sing` for `SingleCycle`, `p` for `Press`, `dia` for `Diagnostic`. A complete name always wins, so `F` on `/dev/SwE` is F, not FI or FT. A start that fits more than one position, such as `di` (Diagnostic or Disable) or `o` (On or Off), is refused. Reading a device gives the setting the CPU is using: the panel switch, the board's pushbuttons and slide switches, and the written value together, after the debounce. So it can differ from what was written; for example `/dev/Sw_Rate` reads `SingleCycle` while the Single Cycle slide switch is on, whatever was written. A pushbutton shows `On` about 2 ms after it is written:
+
+```bash
+echo 4 > /dev/SwA
+echo 89AB > /dev/SwA   # A=8 B=9 C=A D=B
+echo sing > /dev/Sw_Rate
+echo p > /dev/Sw_Start
+cat /dev/Sw_Rate        # SingleCycle
+```
+
+Each value is ORed in the FPGA with the same switch on the MAX7318 panel. So when a device is `Off`, `0` or `Process`, the panel switch is in control; when the panel switch is at Process (or the panel is not fitted), the device is. Set one or the other, not both. A pushbutton must stay on for at least 2 ms to pass the debounce, so use `Press` rather than `On` then `Off`.
+
+`panelsw` does the same by switch name, several switches at a time, 100 ms apart (or `-g` milliseconds, 0-60000):
+
+```bash
+panelsw                          # every switch's setting
+panelsw E MS A 1000 Display      # E to MS, A-D to 1000, press Display
+panelsw rate sing sta            # Rate to Single Cycle, press Start
+panelsw -l                       # the switches and their values
+panelsw ABCD                     # A-D as one four-digit value (FGHJ for F-J)
+panelsw ABCD 1000                # set A-D at once
+panelsw -g 500 A 8 B 9          # 500 ms between updates (-g 0 for none)
+```
+
+Switch names may be shortened like values: `sta` is Start, but `st` is refused (Start, Stop or Store), and a complete name wins, so `C` is C, not Chk. `Sw_` in front is ignored, and `Check`, `AddressCompare` and `ROSControl` also name Chk, AC and Proc. A pushbutton is pressed for 100 ms and takes no value; every other switch takes the next word as its value, except a switch named last without one, which is shown.
+
+The registers are at `0x40021000` (offsets and codes in `panel_switch_regs.vhd`), and the encoded switches are described in `ibm2030-switches.vhd`. A register reads back the value written to it; the setting in use, which `ibm2030` reports on `PANEL_SWITCH_STATE`, reads at its offset plus `0x80`.
 
 #### Channel scope
 
