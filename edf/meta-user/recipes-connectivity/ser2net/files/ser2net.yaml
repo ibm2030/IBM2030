@@ -1,0 +1,14 @@
+%YAML 1.1
+---
+# ser2net: telnet on port 23 to the 1050 console (device 01F), /dev/ttyUL0.
+#
+# The AXI UART Lite's speed and framing are fixed in the hardware (9600, 8 data
+# bits, odd parity), so the 9600o81 here only matches it. "local" ignores the
+# modem lines, which the UART Lite does not have. One client at a time: a new
+# connection takes over from the old one.
+
+connection: &console1050
+    accepter: telnet,tcp,23
+    connector: serialdev,/dev/ttyUL0,9600o81,local
+    options:
+      kickolduser: true

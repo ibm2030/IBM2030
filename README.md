@@ -221,6 +221,8 @@ IMAGE_INSTALL:append = " axibram ls-dump ms-dump hdmi-tpg s360chan s360dev chsco
 IMAGE_INSTALL:append = " panel-switches"
 IMAGE_INSTALL:append = " panelsw"
 IMAGE_INSTALL:append = " picocom"
+IMAGE_INSTALL:append = " openssh"
+IMAGE_INSTALL:append = " ser2net"
 IMAGE_FSTYPES:append = " wic"
 ROOT_PARTNUM:pn-u-boot-xlnx-scr = "2"
 DEFAULT_UBOOT_XLNX_BOOT_SCR:pn-u-boot-xlnx-scr = "xilinx-default-sd.cmd"
@@ -272,6 +274,11 @@ If the card or USB card reader gives I/O or "medium" errors, try a different rea
 
 `amd-edf` can use `sudo` with its new password.
 `/dev/axi1`, `/dev/axi2`, `/dev/chscope` and the channel devices (`/dev/rdr00c`, `/dev/pch00d`, `/dev/prt00e`, ...) are mode 0666, so `ms_dump`, `ls_dump`, `chscope` and `s360dev` run as `amd-edf` without `sudo`. Each driver sets the mode, and installs a udev rule (`/usr/lib/udev/rules.d/60-<driver>.rules`), because udev would otherwise reset the nodes to root-only. `hdmi_tpg` still uses `/dev/mem`, so it needs `sudo`.
+
+#### Ethernet and SSH
+
+The Ethernet port works without any extra setup. `systemd-networkd` gets an address by DHCP, and the MAC address is fixed by the device tree (`local-mac-address` in `system-user.dtsi`). `ip addr show eth0` shows the address.
+The image includes the OpenSSH server, so once the `amd-edf` password has been set at the serial console you can log in with `ssh amd-edf@<address>`. `root` cannot log in, because it is locked.
 
 #### HDMI test pattern
 
@@ -404,6 +411,8 @@ picocom -b 9600 -p o /dev/ttyUL0
 ```
 
 Use 9600 baud, 8 data bits and odd parity on both. picocom exits with Ctrl+A Ctrl+X.
+
+The console is also on the network: `telnet <address>` (port 23) connects to `/dev/ttyUL0` through `ser2net`, configured in `/etc/ser2net/ser2net.yaml` (from `edf/meta-user/recipes-connectivity/ser2net`). There is no login, so anyone who can reach the Zybo can use the console. One telnet client is connected at a time, and a new one takes over from the old. Do not run picocom on `/dev/ttyUL0` while a telnet client is connected, because the two would share the input. Leave telnet with Ctrl+] and then `quit`.
 
 The attachment converts between EBCDIC and ASCII, so this is a plain ASCII terminal. The CPU accepts input only while it is running a Read CCW: characters typed at any other time are discarded, and there is no Request key. A Read ends with Ctrl+D (end of block) or when the CCW count runs out; Enter does not end it. Ctrl+U cancels the Read.
 
