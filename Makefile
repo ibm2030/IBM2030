@@ -53,6 +53,7 @@ LOCAL_CONF_LINES := \
 	'IMAGE_INSTALL:append = " axibram ls-dump ms-dump hdmi-tpg s360chan s360dev chscope channel-scope s360-jobs"' \
 	'IMAGE_INSTALL:append = " panel-switches"' \
 	'IMAGE_INSTALL:append = " panelsw"' \
+	'IMAGE_INSTALL:append = " picocom"' \
 	'IMAGE_FSTYPES:append = " wic"' \
 	'ROOT_PARTNUM:pn-u-boot-xlnx-scr = "2"' \
 	'DEFAULT_UBOOT_XLNX_BOOT_SCR:pn-u-boot-xlnx-scr = "xilinx-default-sd.cmd"'

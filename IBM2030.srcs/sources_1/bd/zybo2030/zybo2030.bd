@@ -35,7 +35,9 @@
         "PRT00E": "",
         "RDR00C": "",
         "channel_terminator_0": ""
-      }
+      },
+      "CONSOLE": "",
+      "irq_concat": ""
     },
     "interface_ports": {
       "DDR": {
@@ -705,6 +707,12 @@
             "direction": "O"
           },
           "SerialDTR": {
+            "direction": "O"
+          },
+          "ConsoleRx": {
+            "direction": "I"
+          },
+          "ConsoleTx": {
             "direction": "O"
           },
           "PANEL_SWITCHES": {
@@ -2412,7 +2420,7 @@
             "value": "2"
           },
           "NUM_MI": {
-            "value": "9"
+            "value": "10"
           },
           "NUM_SI": {
             "value": "1"
@@ -2440,11 +2448,12 @@
               "M05_AXI",
               "M06_AXI",
               "M07_AXI",
-              "M08_AXI"
+              "M08_AXI",
+              "M09_AXI"
             ],
             "bd_attributes": {
               "BRIDGES": {
-                "value": "M00_AXI:M01_AXI:M02_AXI:M03_AXI:M04_AXI:M05_AXI:M06_AXI:M07_AXI:M08_AXI",
+                "value": "M00_AXI:M01_AXI:M02_AXI:M03_AXI:M04_AXI:M05_AXI:M06_AXI:M07_AXI:M08_AXI:M09_AXI",
                 "value_src": "auto"
               },
               "TYPE": {
@@ -2731,6 +2740,37 @@
                 "value_src": "default"
               }
             }
+          },
+          "M09_AXI": {
+            "mode": "Master",
+            "vlnv_bus_definition": "xilinx.com:interface:aximm:1.0",
+            "vlnv": "xilinx.com:interface:aximm_rtl:1.0",
+            "parameters": {
+              "NUM_READ_OUTSTANDING": {
+                "value": "8"
+              },
+              "NUM_READ_THREADS": {
+                "value": "1"
+              },
+              "NUM_WRITE_OUTSTANDING": {
+                "value": "8"
+              },
+              "NUM_WRITE_THREADS": {
+                "value": "1"
+              },
+              "RUSER_BITS_PER_BYTE": {
+                "value": "0"
+              },
+              "WUSER_BITS_PER_BYTE": {
+                "value": "0"
+              }
+            },
+            "bd_attributes": {
+              "TYPE": {
+                "value": "interior",
+                "value_src": "default"
+              }
+            }
           }
         }
       },
@@ -2912,7 +2952,7 @@
                 "value_src": "constant"
               },
               "FREQ_HZ": {
-                "value": "50000000",
+                "value": "5e+07",
                 "value_src": "user_prop"
               },
               "ID_WIDTH": {
@@ -3139,7 +3179,7 @@
                 "value_src": "constant"
               },
               "FREQ_HZ": {
-                "value": "50000000",
+                "value": "5e+07",
                 "value_src": "user_prop"
               },
               "CLK_DOMAIN": {
@@ -3456,7 +3496,7 @@
                     "value_src": "constant"
                   },
                   "FREQ_HZ": {
-                    "value": "50000000",
+                    "value": "5e+07",
                     "value_src": "user_prop"
                   },
                   "ID_WIDTH": {
@@ -3673,7 +3713,7 @@
                     "value_src": "constant"
                   },
                   "FREQ_HZ": {
-                    "value": "50000000",
+                    "value": "5e+07",
                     "value_src": "user_prop"
                   },
                   "CLK_DOMAIN": {
@@ -3929,7 +3969,7 @@
                     "value_src": "constant"
                   },
                   "FREQ_HZ": {
-                    "value": "50000000",
+                    "value": "5e+07",
                     "value_src": "user_prop"
                   },
                   "ID_WIDTH": {
@@ -4146,7 +4186,7 @@
                     "value_src": "constant"
                   },
                   "FREQ_HZ": {
-                    "value": "50000000",
+                    "value": "5e+07",
                     "value_src": "user_prop"
                   },
                   "CLK_DOMAIN": {
@@ -4378,7 +4418,7 @@
                     "value_src": "constant"
                   },
                   "FREQ_HZ": {
-                    "value": "50000000",
+                    "value": "5e+07",
                     "value_src": "user_prop"
                   },
                   "ID_WIDTH": {
@@ -4595,7 +4635,7 @@
                     "value_src": "constant"
                   },
                   "FREQ_HZ": {
-                    "value": "50000000",
+                    "value": "5e+07",
                     "value_src": "user_prop"
                   },
                   "CLK_DOMAIN": {
@@ -4841,7 +4881,7 @@
                     "value_src": "constant"
                   },
                   "FREQ_HZ": {
-                    "value": "50000000",
+                    "value": "5e+07",
                     "value_src": "user_prop"
                   },
                   "ID_WIDTH": {
@@ -5058,7 +5098,7 @@
                     "value_src": "constant"
                   },
                   "FREQ_HZ": {
-                    "value": "50000000",
+                    "value": "5e+07",
                     "value_src": "user_prop"
                   },
                   "CLK_DOMAIN": {
@@ -5298,7 +5338,7 @@
                     "value_src": "constant"
                   },
                   "FREQ_HZ": {
-                    "value": "50000000",
+                    "value": "5e+07",
                     "value_src": "user_prop"
                   },
                   "ID_WIDTH": {
@@ -5515,7 +5555,7 @@
                     "value_src": "constant"
                   },
                   "FREQ_HZ": {
-                    "value": "50000000",
+                    "value": "5e+07",
                     "value_src": "user_prop"
                   },
                   "CLK_DOMAIN": {
@@ -5775,6 +5815,47 @@
             ]
           }
         }
+      },
+      "CONSOLE": {
+        "vlnv": "xilinx.com:ip:axi_uartlite:2.0",
+        "ip_revision": "40",
+        "xci_name": "zybo2030_CONSOLE_0",
+        "xci_path": "ip/zybo2030_CONSOLE_0/zybo2030_CONSOLE_0.xci",
+        "inst_hier_path": "CONSOLE",
+        "has_run_ip_tcl": "true",
+        "parameters": {
+          "C_BAUDRATE": {
+            "value": "9600"
+          },
+          "C_DATA_BITS": {
+            "value": "8"
+          },
+          "C_ODD_PARITY": {
+            "value": "1"
+          },
+          "C_USE_PARITY": {
+            "value": "1"
+          }
+        }
+      },
+      "irq_concat": {
+        "vlnv": "xilinx.com:ip:xlconcat:2.1",
+        "ip_revision": "8",
+        "xci_name": "zybo2030_irq_concat_0",
+        "xci_path": "ip/zybo2030_irq_concat_0/zybo2030_irq_concat_0.xci",
+        "inst_hier_path": "irq_concat",
+        "has_run_ip_tcl": "true",
+        "parameters": {
+          "IN0_WIDTH": {
+            "value": "5"
+          },
+          "IN1_WIDTH": {
+            "value": "1"
+          },
+          "NUM_PORTS": {
+            "value": "2"
+          }
+        }
       }
     },
     "interface_nets": {
@@ -5880,6 +5961,12 @@
           "Channel_Chain/S_AXI4"
         ]
       },
+      "smartconnect_0_M09_AXI": {
+        "interface_ports": [
+          "smartconnect_0/M09_AXI",
+          "CONSOLE/S_AXI"
+        ]
+      },
       "v_axi4s_vid_out_0_vid_io_out": {
         "interface_ports": [
           "v_axi4s_vid_out_0/vid_io_out",
@@ -5900,6 +5987,24 @@
       }
     },
     "nets": {
+      "CONSOLE_interrupt": {
+        "ports": [
+          "CONSOLE/interrupt",
+          "irq_concat/In1"
+        ]
+      },
+      "CONSOLE_tx": {
+        "ports": [
+          "CONSOLE/tx",
+          "ibm2030_0/ConsoleRx"
+        ]
+      },
+      "Channel_Chain_dout": {
+        "ports": [
+          "Channel_Chain/dout",
+          "irq_concat/In0"
+        ]
+      },
       "Net": {
         "ports": [
           "MAX7318_SDA",
@@ -5941,6 +6046,12 @@
         "ports": [
           "clk_wiz_1/locked",
           "proc_sys_reset_0/dcm_locked"
+        ]
+      },
+      "ibm2030_0_ConsoleTx": {
+        "ports": [
+          "ibm2030_0/ConsoleTx",
+          "CONSOLE/rx"
         ]
       },
       "ibm2030_0_MAX6951_CLK": {
@@ -6057,6 +6168,12 @@
           "led"
         ]
       },
+      "irq_concat_dout": {
+        "ports": [
+          "irq_concat/dout",
+          "processing_system7_0/IRQ_F2P"
+        ]
+      },
       "pb_1": {
         "ports": [
           "pb",
@@ -6080,7 +6197,8 @@
           "rst_ps7_0_50M/slowest_sync_clk",
           "smartconnect_0/aclk",
           "Channel_Chain/s_axi_aclk",
-          "SWITCHES/s_axi_aclk"
+          "SWITCHES/s_axi_aclk",
+          "CONSOLE/s_axi_aclk"
         ]
       },
       "processing_system7_0_FCLK_RESET0_N": {
@@ -6110,7 +6228,8 @@
         "ports": [
           "rst_ps7_0_50M/peripheral_aresetn",
           "Channel_Chain/s_axi_aresetn",
-          "SWITCHES/s_axi_aresetn"
+          "SWITCHES/s_axi_aresetn",
+          "CONSOLE/s_axi_aresetn"
         ]
       },
       "serialRx_1": {
@@ -6150,12 +6269,6 @@
           "v_tpg_0/fid",
           "v_axi4s_vid_out_0/fid"
         ]
-      },
-      "xlconcat_0_dout": {
-        "ports": [
-          "Channel_Chain/dout",
-          "processing_system7_0/IRQ_F2P"
-        ]
       }
     },
     "addressing": {
@@ -6163,6 +6276,11 @@
         "address_spaces": {
           "Data": {
             "segments": {
+              "SEG_CONSOLE_Reg": {
+                "address_block": "/CONSOLE/S_AXI/Reg",
+                "offset": "0x40022000",
+                "range": "4K"
+              },
               "SEG_PCH00D_reg0": {
                 "address_block": "/Channel_Chain/PCH00D/S_AXI/reg0",
                 "offset": "0x40010000",

@@ -17,9 +17,10 @@ The VHDL is based on the IBM Maintenance Diagram Manual (MDM), which can be foun
 As supplied, the compiled system is suitable for a Digilent Zybo Z7-20 board, see https://store.digilentinc.com/zybo-z7-zynq-7000-arm-fpga-soc-development-board/
 It uses the following I/O:
 - VGA output via Digilent VGA adapter on JC/JD
-- Serial console output via Digilent RS232 adapter on JA
+- Serial console output via Digilent RS232 adapter on JA, 9600 baud, 8 data bits, odd parity, 1 stop bit
  - TX (K16)
  - RX (K14)
+ - The same console is also /dev/ttyUL0 on Linux (see "1050 console" below)
 - HDMI output
 - SPI output for Front Panel LEDs
  - CLK (V8)
@@ -219,6 +220,7 @@ MACHINE = "zybo2030"
 IMAGE_INSTALL:append = " axibram ls-dump ms-dump hdmi-tpg s360chan s360dev chscope channel-scope s360-jobs"
 IMAGE_INSTALL:append = " panel-switches"
 IMAGE_INSTALL:append = " panelsw"
+IMAGE_INSTALL:append = " picocom"
 IMAGE_FSTYPES:append = " wic"
 ROOT_PARTNUM:pn-u-boot-xlnx-scr = "2"
 DEFAULT_UBOOT_XLNX_BOOT_SCR:pn-u-boot-xlnx-scr = "xilinx-default-sd.cmd"
@@ -392,6 +394,18 @@ panelsw -g 500 A 8 B 9          # 500 ms between updates (-g 0 for none)
 Switch names may be shortened like values: `sta` is Start, but `st` is refused (Start, Stop or Store), and a complete name wins, so `C` is C, not Chk. `Sw_` in front is ignored, and `Check`, `AddressCompare` and `ROSControl` also name Chk, AC and Proc. A pushbutton is pressed for 100 ms and takes no value; every other switch takes the next word as its value, except a switch named last without one, which is shown.
 
 The registers are at `0x40021000` (offsets and codes in `panel_switch_regs.vhd`), and the encoded switches are described in `ibm2030-switches.vhd`. A register reads back the value written to it; the setting in use, which `ibm2030` reports on `PANEL_SWITCH_STATE`, reads at its offset plus `0x80`.
+
+#### 1050 console (device 01F)
+
+The console typewriter, unit 01F, appears in two places at once: on the Pmod RS232 adapter on JA, and on Linux as `/dev/ttyUL0` (an AXI UART Lite, block `CONSOLE`). Everything the CPU prints goes to both. Characters typed on either are passed to the CPU one at a time, so both can be used together.
+
+```
+picocom -b 9600 -p o /dev/ttyUL0
+```
+
+Use 9600 baud, 8 data bits and odd parity on both. picocom exits with Ctrl+A Ctrl+X.
+
+The attachment converts between EBCDIC and ASCII, so this is a plain ASCII terminal. The CPU accepts input only while it is running a Read CCW: characters typed at any other time are discarded, and there is no Request key. A Read ends with Ctrl+D (end of block) or when the CCW count runs out; Enter does not end it. Ctrl+U cancels the Read.
 
 #### Channel scope
 

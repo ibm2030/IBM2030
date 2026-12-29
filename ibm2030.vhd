@@ -95,7 +95,11 @@ entity ibm2030 is
 			SerialTx : out std_logic := '1';   -- JA3 K16
 			SerialRTS : out std_logic := '1';  -- Unused
 			SerialDTR : out std_logic := '1';  -- Unused
-			  
+
+			-- Second 1050 serial link, to an AXI UART Lite for Linux (/dev/ttyUL0)
+			ConsoleRx : in std_logic := '1';   -- From the UART Lite tx
+			ConsoleTx : out std_logic := '1';  -- To the UART Lite rx
+
 			-- MicroSD
 --            sd_d : inout std_logic_vector(3 downto 0);    -- MIO45,44,43,42
 --            sd_cclk : out std_logic;                      -- MIO40
@@ -877,6 +881,8 @@ MPX_CLK_OUT <= sMPX_TAGS_O.CLK_OUT;
         SerialOutput.SerialTx => SerialTx,
         SerialOutput.RTS => SerialRTS,
         SerialOutput.DTR => SerialDTR,
+        ConsoleRx => ConsoleRx,
+        ConsoleTx => ConsoleTx,
         clk50 => clk50M
     );
     

@@ -65,6 +65,8 @@
         "SerialTx": [ { "direction": "out", "driver_value": "0x1" } ],
         "SerialRTS": [ { "direction": "out", "driver_value": "0x1" } ],
         "SerialDTR": [ { "direction": "out", "driver_value": "0x1" } ],
+        "ConsoleRx": [ { "direction": "in", "driver_value": "0x1" } ],
+        "ConsoleTx": [ { "direction": "out", "driver_value": "0x1" } ],
         "bram1_addr": [ { "direction": "in", "size_left": "15", "size_right": "0" } ],
         "bram1_clk": [ { "direction": "in" } ],
         "bram1_wrdata": [ { "direction": "in", "size_left": "31", "size_right": "0", "driver_value": "8" } ],
@@ -212,5 +214,5 @@
       }
     }
   },
-  "checksum": "af1e3dd2"
+  "checksum": "dfc4d52f"
 }

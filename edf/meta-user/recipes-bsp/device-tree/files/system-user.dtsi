@@ -22,6 +22,15 @@
 	};
 };
 
+/*
+ * 1050 console (block CONSOLE, an AXI UART Lite). The uartlite driver takes
+ * the tty number from port-number, and only ttyUL0 exists unless
+ * CONFIG_SERIAL_UARTLITE_NR_UARTS is raised, so pin it to 0: /dev/ttyUL0.
+ */
+&CONSOLE {
+	port-number = <0>;
+};
+
 &amba_pl {
 	axi_bram_ctrl_0: axi-bram-ctrl-0@40000000 {
 		compatible = "xlnx,axi-bram-ctrl-4.1", "xlnx,axi-bram-ctrl";

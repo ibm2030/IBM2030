@@ -36,6 +36,9 @@
 --    Initial release - no Tilt/Rotate to ASCII conversion on printing or handling
 --			of Shift-Up or Shift-Down, also no ASCII to key-code conversion on input
 --			(all this is handled inside the CPU)
+--    2026-12-28
+--    Second serial link (ConsoleTx/ConsoleRx) for Linux via an AXI UART Lite:
+--			output goes to both links, input from both is merged
 ---------------------------------------------------------------------------
 library IEEE;
 library UNISIM;
@@ -57,7 +60,12 @@ entity ibm1050 is
 			-- Serial I/O
 			serialInput : in Serial_Input_Lines;
 			serialOutput : out Serial_Output_Lines;
-			
+
+			-- Second serial link (to the AXI UART Lite seen by Linux)
+			-- Same format as the Pmod: 9600 baud, 8 data bits, odd parity, 1 stop
+			ConsoleRx : in std_logic := '1';
+			ConsoleTx : out std_logic;
+
 			-- 50Mhz clock
 			clk50 : in std_logic
 			);			  
@@ -75,6 +83,12 @@ signal	resetSerial : STD_LOGIC := '0';
 type		printerStateType is (waitForEnable,printerReset,printerEnabled,printCharacter,waitForCharacter,waitFree,printCR,waitForCR,printLF,waitForLF);
 signal	printerState : printerStateType := waitForEnable;
 signal	RDR_1_CLUTCH_timer : STD_LOGIC_VECTOR(15 downto 0);
+-- Two UARTs: A = Pmod JA, B = Linux (AXI UART Lite)
+signal	RxDataA, RxDataB : STD_LOGIC_VECTOR(7 downto 0);
+signal	RDA_A, RDA_B : STD_LOGIC;
+signal	RD_A, RD_B : STD_LOGIC;
+signal	TBE_A, TBE_B : STD_LOGIC;
+signal	RxSel : STD_LOGIC := '0';	-- Input source being delivered: 0 = A, 1 = B
 
 attribute mark_debug : string;
 attribute keep : string;
@@ -166,23 +180,64 @@ if rising_edge(clk50) then
 end if;
 end process Printer;
 
+		-- Output goes to both ports: each character is written to both UARTs
+		-- at once, and the next only when both are empty.
+		-- Input from either port is merged a character at a time: when idle,
+		-- RxSel picks a port with a character waiting (Pmod first), and holds
+		-- it until that character has been taken (RxAck/PunchGate done).
 		serial_port : entity RS232RefComp port map(
 				RST => '0',	--Master Reset
 				CLK => clk50,
 				-- Rx (PCH)
 		    	RXD => SerialInput.serialRx,
-				RDA => RxDataAvailable,	-- Rx data available
+				RDA => RDA_A,	-- Rx data available
 				PE => open,		-- Parity Error Flag
 				FE => open,		-- Frame Error Flag
 				OE => open,		-- Overwrite Error Flag
-				DBOUT => SerialBusUngated,	-- Rx data (needs to be 0 when RDA=0)
-				RD => RxAck,		-- Read strobe
+				DBOUT => RxDataA,	-- Rx data
+				RD => RD_A,		-- Read strobe
 				-- Tx (RDR)
 				TXD => serialOutput.serialTx,
-				TBE => TxBufferEmpty,	-- Tx buffer empty
+				TBE => TBE_A,	-- Tx buffer empty
 				DBIN => serialOutputByte,	-- Tx data
 				WR => serialOutputStrobe		-- Write Strobe
 				);
+
+		linux_port : entity RS232RefComp port map(
+				RST => '0',
+				CLK => clk50,
+		    	RXD => ConsoleRx,
+				RDA => RDA_B,
+				PE => open,
+				FE => open,
+				OE => open,
+				DBOUT => RxDataB,
+				RD => RD_B,
+				TXD => ConsoleTx,
+				TBE => TBE_B,
+				DBIN => serialOutputByte,
+				WR => serialOutputStrobe
+				);
+
+		TxBufferEmpty <= TBE_A and TBE_B;
+
+		RxSelect: process (clk50)
+		begin
+			if rising_edge(clk50) then
+				if RxDataAvailable='0' and RxAck='0' and PunchGate='0' then
+					if RDA_A='1' then
+						RxSel <= '0';
+					elsif RDA_B='1' then
+						RxSel <= '1';
+					end if;
+				end if;
+			end if;
+		end process RxSelect;
+
+		RxDataAvailable <= RDA_A when RxSel='0' else RDA_B;
+		SerialBusUngated <= RxDataA when RxSel='0' else RxDataB;
+		RD_A <= RxAck and not RxSel;
+		RD_B <= RxAck and RxSel;
 		-- Make incoming data 0 when nothing is available
 		SerialIn.PCH_BITS <= SerialBusUngated(6 downto 0) when PunchGate='1' else "0000000";
 		PunchStrobeSS : logic.Gates_package.SS port map (clk=>clk50, count=>2500, D=>RxDataAvailable, Q=>RxAck); -- 50us or so
